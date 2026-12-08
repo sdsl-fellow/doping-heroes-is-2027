@@ -33,3 +33,5 @@
 }
 @media(max-width:360px){.reference-status{grid-template-columns:43px minmax(39px,1fr) auto 70px;gap:4px}.reference-level{font-size:10px}.reference-name{font-size:12px}.reference-key{font-size:10px}.reference-experience{font-size:11px}.reference-experience progress{width:65px}.reference-task{font-size:10px}.reference-location{font-size:11px;padding:4px 7px}}
 .location-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(min-width:701px){.reference-hud.continent .reference-map-column{gap:6px}.reference-hud.continent .reference-minimap{height:120px}.reference-hud.continent .reference-minimap .map-image{height:82px;width:123px;margin:0 auto;aspect-ratio:auto!important}.reference-hud.continent .reference-minimap .map-image img{object-fit:contain}.reference-hud.continent .reference-task{min-height:30px;padding:3px 10px}}

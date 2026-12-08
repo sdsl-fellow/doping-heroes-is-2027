@@ -40,7 +40,7 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
     const interior=gatewayInteriorPoints(i,p.x,p.y);
     if(interior.length)this.add.graphics().fillStyle(0x090d17,1).fillPoints(interior,true).setDepth(p.y-.1);
     this.add.image(p.x,p.y+8,'gateway-'+i).setOrigin(.5,1).setDisplaySize(112,112).setDepth(p.y);
-    this.markers.push(this.add.text(p.x,p.y-113,`Stage ${i+1}.\n${stageDefinitions[i].name}`,{fontSize:'16px',color:'#fff3c3',backgroundColor:'#163e49dd',align:'center',padding:{x:7,y:6}}).setOrigin(.5,1).setDepth(1500));
+    this.markers.push(this.caption(p.x,p.y-135,`🔒 Stage ${i+1}.\n${stageDefinitions[i].name}`,15));
     this.markers[i].setInteractive({useHandCursor:true}).on('pointerdown',()=>{
      if(!live.current.active||this.busy||!live.current.rootAccount)return;
      if(!this.player||Math.hypot(this.player.x-p.x,this.player.y-p.y)>=85){this.go(p.x,p.y,null);return;}

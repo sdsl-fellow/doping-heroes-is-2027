@@ -22,7 +22,7 @@ export function GameIcon({kind}:{kind:string}){
 type Props={character:Character;name:string;level:string;coins:number;hasKey:boolean;area:string;location:string;progress:number;doping:string;taskLabel:string;taskProgress:string;demo:boolean;admin:boolean;disabled:boolean;map:ReactNode;message:string;alert:boolean;onMap:()=>void;onTask:()=>void;onMenu:(id:string)=>void;onTalk:()=>void;onDirection:(x:number,y:number)=>void};
 export function GameHud(p:Props){
  const menus=[['character','캐릭터'],['inventory','인벤토리'],['quests','퀘스트'],['map','전체 지도'],['rank','Rank'],['guide','도움말'],...(p.admin?[['students','수강생 현황']]:[])];
- return <div className={'reference-hud'+(p.admin?' instructor':'')}>
+ return <div className={'reference-hud'+(p.admin?' instructor':'')+(p.area==='adventure'?' continent':'')}>
   <section className="reference-status gold-panel" aria-label="캐릭터 상태">
    <button className="reference-portrait" onClick={()=>p.onMenu('character')} aria-label="캐릭터 꾸미기"><Avatar character={p.character} size={66}/></button>
    <strong className="reference-name">{p.name}</strong><span className="reference-level">{p.level}</span>
