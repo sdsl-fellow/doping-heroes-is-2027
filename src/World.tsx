@@ -1,3 +1,4 @@
+import {worldScale} from './world-scale.mjs';
 import {referenceFrames} from './reference-assets.mjs';
 import {learningPoints,learningDirections} from './learning-progress.mjs';
 import {requiredStageExperiments} from './stage-experiments.mjs';
@@ -29,7 +30,7 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
  class Campus extends Phaser.Scene{
   player?:Phaser.GameObjects.Sprite;label?:Phaser.GameObjects.Text;translationLabel?:Phaser.GameObjects.Text;markers:Phaser.GameObjects.Text[]=[];keys!:Record<string,Phaser.Input.Keyboard.Key>;path:{x:number;y:number}[]=[];pending:number|null=null;dir=2;skinKey='';generation=0;lastUpdate=0;touch={x:0,y:0};destination?:Phaser.GameObjects.Ellipse;busy=false;gate?:Phaser.GameObjects.Image;boat?:Phaser.GameObjects.Image;book?:Phaser.GameObjects.Image;speech?:Phaser.GameObjects.Container;knockIndex=-1;knockCount=0;knockDeadline=0;relockIndex=-1;relockTimer?:Phaser.Time.TimerEvent;relockRing?:Phaser.GameObjects.Graphics;stationLights:any[]=[];progressText?:Phaser.GameObjects.Text;supplyBox?:Phaser.GameObjects.Container;supplyId='';
   preload(){this.load.image('campus',info.image);this.load.image('learning-props','./art-v01-review/learning-props.png');this.load.image('characters','./art-v01-review/characters.png');this.load.spritesheet('journey-props','./journey-props.png',{frameWidth:512,frameHeight:512});if(stage){this.load.image('translation-pc','./translation-pc-v1.webp');this.load.image('experiment-table','./experiment-table-pixel-v1.png');this.load.image('book-table-one','./book-table-one-v1.png');this.load.image('book-table-two','./book-table-two-v1.png');}if(area==='adventure'){for(const stage of stageDefinitions)this.load.image('gateway-'+stage.index,stage.gatewayImage);}this.load.on('loaderror',()=>live.current.onError('맵을 불러오지 못했습니다. 새로고침해 주세요.'));}
-  async sprite(c:Character,key:string,x:number,y:number,customSheet?:Promise<HTMLCanvasElement>){const sheet=await (customSheet??characterSheet(c));if(disposed)return;const texture=this.textures.addCanvas(key,sheet)!;for(let row=0;row<4;row++)for(let col=0;col<9;col++)texture.add(row*9+col,0,col*64,row*64,64,64);return this.add.sprite(x,y,key,18).setOrigin(.5,.95).setScale(1.35).setDepth(y);}
+  async sprite(c:Character,key:string,x:number,y:number,customSheet?:Promise<HTMLCanvasElement>){const sheet=await (customSheet??characterSheet(c));if(disposed)return;const texture=this.textures.addCanvas(key,sheet)!;for(let row=0;row<4;row++)for(let col=0;col<9;col++)texture.add(row*9+col,0,col*64,row*64,64,64);return this.add.sprite(x,y,key,18).setOrigin(.5,(c.gender==='neutral'?(c.species==='cat'?55:59):62)/64).setScale(area==='adventure'?worldScale.character.adventure:worldScale.character.local).setDepth(y);}
   create(){
    for(const [key,f] of Object.entries(referenceFrames)){const tex=this.textures.get(f.texture);if(!tex.has(key))tex.add(key,0,f.x,f.y,f.w,f.h);}
    this.add.image(0,0,'campus').setOrigin(0).setDisplaySize(info.width,info.height);this.cameras.main.setBounds(0,0,info.width,info.height);this.cameras.main.setScroll(0,150);this.cameras.main.roundPixels=true;
@@ -56,7 +57,7 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
    if(area==='village'||index===0){
     const frame=area==='village'?(i===0?'doctor':i===1?'merchant':'lumi'):'lumi';
     this.add.ellipse(p.x,p.y+1,45,13,0x111523,.22).setDepth(p.y-1);
-    const f=referenceFrames[frame],h=area==='village'?86:92;
+    const f=referenceFrames[frame],h=worldScale.npcHeight;
     this.add.image(p.x+(index===0?35:0),p.y,'characters',frame).setOrigin(.5,1).setDisplaySize(h*f.w/f.h,h).setDepth(p.y);
    }else{const c={...defaultCharacter,...stageNpcCostumes[index]} as Character;this.sprite(c,'npc-'+i,p.x,p.y).catch(e=>live.current.onError(e.message));}
    this.markers.push(this.add.text(p.x,p.y-109,'!',{fontFamily:'sans-serif',fontStyle:'bold',fontSize:'32px',color:'#ffe895',stroke:'#263145',strokeThickness:6}).setOrigin(.5).setDepth(1500).setVisible(!stage&&!(area==='village'&&i===2)));this.caption(p.x,p.y+(stage?75:20),names[i],stage?14:16);if(area==='village'&&i===2)return;this.add.zone(p.x,p.y-40,100,120).setInteractive({useHandCursor:true}).setDepth(1600).on('pointerdown',()=>{if(live.current.active)this.go(p.x,p.y+20,i);});});
@@ -110,24 +111,25 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
     const p=learningPoints[key],row=live.current.activities[i];
     const shadow=this.add.image(p.x,p.y-20,'learning-shade').setDisplaySize(475,345).setAlpha(.6).setDepth(3);
     const glow=this.add.image(p.x,p.y-20,'learning-light').setDisplaySize(550,410).setAlpha(0).setDepth(4);
-    const lantern=this.prop('lantern',p.x-110,p.y+2,36).setTint(0x9ba5b9);
-    const bulb=this.add.ellipse(p.x-110,p.y-62,13,19,0xffe5a5,0).setDepth(p.y+3);
+    const propWidth=worldScale.props[key as keyof typeof worldScale.props],lanternX=p.x-(key==='review'?126:propWidth/2+28),lampScale=worldScale.props.lantern/36;
+    const lantern=this.prop('lantern',lanternX,p.y+2,worldScale.props.lantern).setTint(0x9ba5b9);
+    const bulb=this.add.ellipse(lanternX,p.y-62*lampScale,13*lampScale,19*lampScale,0xffe5a5,0).setDepth(p.y+3);
     const label=this.caption(p.x,p.y+34,labels[i]+(!row?.available?' · 없음':''),19);
     const check=this.add.text(p.x-label.width/2-23,p.y+34,'✓',{resolution:2,fontFamily:'sans-serif',fontSize:'26px',color:'#a4df6c',stroke:'#203b26',strokeThickness:3}).setOrigin(.5).setDepth(1501).setVisible(false);
     let asset:Phaser.GameObjects.Image|undefined;
     if(key==='reading'){
-     this.book=asset=this.prop('reading',p.x,p.y-4,190);
-     if(readingSourceIds(index).length>2){const tex=this.textures.get('learning-props');if(!tex.has('extra-book'))tex.add('extra-book',0,592,146,190,125);this.add.image(p.x+41,p.y-95,'learning-props','extra-book').setDisplaySize(65,43).setDepth(p.y+1);}
-    }else if(key==='translation')asset=this.prop('translation',p.x,p.y-4,180);
-    else if(key==='experiment')asset=this.prop('experiment',p.x,p.y-4,210);
-    else if(key==='preview')asset=this.prop('preview',p.x,p.y-4,185);
-    else if(index===0)asset=this.prop('reading',p.x-61,p.y-5,118).setDepth(p.y-1);
+     this.book=asset=this.prop('reading',p.x,p.y-4,worldScale.props.reading);
+     if(readingSourceIds(index).length>2){const tex=this.textures.get('learning-props');if(!tex.has('extra-book'))tex.add('extra-book',0,592,146,190,125);this.add.image(p.x+41*worldScale.props.reading/190,p.y-95*worldScale.props.reading/190,'learning-props','extra-book').setDisplaySize(65*worldScale.props.reading/190,43*worldScale.props.reading/190).setDepth(p.y+1);}
+    }else if(key==='translation')asset=this.prop('translation',p.x,p.y-4,worldScale.props.translation);
+    else if(key==='experiment')asset=this.prop('experiment',p.x,p.y-4,worldScale.props.experiment);
+    else if(key==='preview')asset=this.prop('preview',p.x,p.y-4,worldScale.props.preview);
+    else if(index===0)asset=this.prop('reading',p.x-48,p.y-5,worldScale.props.review).setDepth(p.y-1);
     asset?.setTint(0xb0b8cc);
     this.stationLights.push({shadow,glow,bulb,label,check,lantern,asset,complete:false});
     const open=()=>{if(live.current.active&&!this.busy)this.go(p.x,p.y+10,ids[i]);};label.setInteractive({useHandCursor:true}).on('pointerdown',open);
     if(key!=='review')this.add.zone(p.x,p.y-35,190,170).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',open);
    });
-   this.prop('board',center.x,center.y+6,140);
+   this.prop('board',center.x,center.y+6,worldScale.props.board);
    this.caption(center.x,center.y+36,'학습 진행판',21);
    this.add.text(center.x,center.y+72,'터치해서 보기',{resolution:2,fontFamily:'Noto Sans KR, sans-serif',fontSize:'16px',fontStyle:'bold',color:'#201827',stroke:'#d6c4d6',strokeThickness:2}).setOrigin(.5).setDepth(1500);
    this.progressText=this.caption(center.x,center.y+104,'0/5 완료',17);
