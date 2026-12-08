@@ -98,7 +98,7 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
    }
    const light=document.createElement('canvas');light.width=light.height=512;const ctx=light.getContext('2d')!;
    const glow=ctx.createRadialGradient(256,256,0,256,256,256);glow.addColorStop(0,'rgba(255,244,213,0.45)');glow.addColorStop(.4,'rgba(247,230,194,0.26)');glow.addColorStop(1,'rgba(247,230,194,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,512,512);this.textures.addCanvas('learning-light',light);
-   const ids=[-5,-2,index===5?-3:-4,-6,0],labels=['① 예습 퀴즈','② 낡은 책 읽기','③ 실험 과제','④ 번역 퀴즈','⑤ 복습 퀴즈'];
+   const ids=[-5,-2,index===5?-3:-4,-6,0],labels=['예습 퀴즈','낡은 책 읽기','실험 과제','번역 퀴즈','복습 퀴즈'];
    learningDirections.forEach((key,i)=>{
     const p=learningPoints[key],row=live.current.activities[i];
     const shadow=this.add.ellipse(p.x,p.y-24,290,180,0x0a1529,.22).setDepth(3);
