@@ -98,3 +98,6 @@ Ocean/routes update: campus.webp expanded south into a dock and open sea, and ad
 
 2027 v0.1: art-v01/village.webp, adventure.webp, crystal-cave.webp
 Original AI-assisted environment artwork created for this project with OpenAI image generation, December 2026. Converted to WebP for delivery. Existing character equipment and animation assets retained.
+
+2026-12-09 unpublished v0.1 reference review:
+art-v01-review/learning-props.png and art-v01-review/characters.png are original transparent AI-generated illustrations created with OpenAI image generation for this project, guided by the approved v0.1 mockups. Atlas frame coordinates are defined in src/reference-assets.mjs. Player customization and other original NPC artwork retain the applicable credits above.

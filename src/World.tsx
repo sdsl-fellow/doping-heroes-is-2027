@@ -1,3 +1,4 @@
+import {referenceFrames} from './reference-assets.mjs';
 import {learningPoints,learningDirections} from './learning-progress.mjs';
 import {requiredStageExperiments} from './stage-experiments.mjs';
 import {playerDepth} from './player-depth.mjs';
@@ -22,16 +23,17 @@ import {translationAvailable,translationContentStages,translationLabel} from './
 export function World({activities,supply,onPreview,onProgress,onSupply,rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError}:{activities:any[];supply:any;onPreview:()=>void;onProgress:()=>void;onSupply:()=>void;rootAccount:boolean;releasedStages:boolean[];translationStages:number[];character:Character;name:string;completed:number[];area:Save['area'];arrival:number|null;destination:number|null;active:boolean;onBook:()=>void;onTranslation:()=>void;onExperiment:()=>void;onMiniGame:()=>void;onBusy:(busy:boolean)=>void;onTravel:()=>void;onReleaseStage:(index:number)=>void;onRequestRelock:(index:number)=>void;onEnterStage:(index:number)=>void;onTalk:(i:number)=>void;onPosition:(x:number,y:number)=>void;onError:(text:string)=>void}){
  const root=useRef<HTMLDivElement>(null),live=useRef({activities,supply,onPreview,onProgress,onSupply,rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError});live.current={activities,supply,onPreview,onProgress,onSupply,rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError};
  useEffect(()=>{
- if(!root.current)return;let disposed=false;const info=mapInfo(area),index=stageIndex(area),stage=index>=0?stageDefinitions[index]:null;const places=area==='adventure'?gatewayLocations:stage?[info.npc!]:npcLocations;const names=stage?[weeklyQuests.find(q=>q.id===stage.questId)!.name]:['길잡이 Dr. 세미','Mr. 모스','결정 동굴 안내자'];const passable=(x:number,y:number)=>walkable(x,y,area)&&(area!=='village'||y<825);const spawn=arrivalPoint(area,arrival);
+ if(!root.current)return;let disposed=false;const info=mapInfo(area),index=stageIndex(area),stage=index>=0?stageDefinitions[index]:null;const places=area==='adventure'?gatewayLocations:stage?[info.npc!]:npcLocations;const names=stage?[weeklyQuests.find(q=>q.id===stage.questId)!.name]:['Dr. 세미','Mr. 모스','결정 동굴 안내자'];const passable=(x:number,y:number)=>walkable(x,y,area)&&(area!=='village'||y<825);const spawn=arrivalPoint(area,arrival);
  const interact=(i:number)=>{if(area==='village'&&i===2)return;area==='adventure'?live.current.onEnterStage(i):live.current.onTalk(stage?stage.questId:i);};
 
  class Campus extends Phaser.Scene{
   player?:Phaser.GameObjects.Sprite;label?:Phaser.GameObjects.Text;translationLabel?:Phaser.GameObjects.Text;markers:Phaser.GameObjects.Text[]=[];keys!:Record<string,Phaser.Input.Keyboard.Key>;path:{x:number;y:number}[]=[];pending:number|null=null;dir=2;skinKey='';generation=0;lastUpdate=0;touch={x:0,y:0};destination?:Phaser.GameObjects.Ellipse;busy=false;gate?:Phaser.GameObjects.Image;boat?:Phaser.GameObjects.Image;book?:Phaser.GameObjects.Image;speech?:Phaser.GameObjects.Container;knockIndex=-1;knockCount=0;knockDeadline=0;relockIndex=-1;relockTimer?:Phaser.Time.TimerEvent;relockRing?:Phaser.GameObjects.Graphics;stationLights:any[]=[];progressText?:Phaser.GameObjects.Text;supplyBox?:Phaser.GameObjects.Container;supplyId='';
-  preload(){this.load.image('campus',info.image);this.load.spritesheet('journey-props','./journey-props.png',{frameWidth:512,frameHeight:512});if(stage){this.load.image('translation-pc','./translation-pc-v1.webp');this.load.image('experiment-table','./experiment-table-pixel-v1.png');this.load.image('book-table-one','./book-table-one-v1.png');this.load.image('book-table-two','./book-table-two-v1.png');}if(area==='adventure'){for(const stage of stageDefinitions)this.load.image('gateway-'+stage.index,stage.gatewayImage);}this.load.on('loaderror',()=>live.current.onError('맵을 불러오지 못했습니다. 새로고침해 주세요.'));}
-  async sprite(c:Character,key:string,x:number,y:number,customSheet?:Promise<HTMLCanvasElement>){const sheet=await (customSheet??characterSheet(c));if(disposed)return;const texture=this.textures.addCanvas(key,sheet)!;for(let row=0;row<4;row++)for(let col=0;col<9;col++)texture.add(row*9+col,0,col*64,row*64,64,64);return this.add.sprite(x,y,key,18).setOrigin(.5,.95).setScale(1.7).setDepth(y);}
+  preload(){this.load.image('campus',info.image);this.load.image('learning-props','./art-v01-review/learning-props.png');this.load.image('characters','./art-v01-review/characters.png');this.load.spritesheet('journey-props','./journey-props.png',{frameWidth:512,frameHeight:512});if(stage){this.load.image('translation-pc','./translation-pc-v1.webp');this.load.image('experiment-table','./experiment-table-pixel-v1.png');this.load.image('book-table-one','./book-table-one-v1.png');this.load.image('book-table-two','./book-table-two-v1.png');}if(area==='adventure'){for(const stage of stageDefinitions)this.load.image('gateway-'+stage.index,stage.gatewayImage);}this.load.on('loaderror',()=>live.current.onError('맵을 불러오지 못했습니다. 새로고침해 주세요.'));}
+  async sprite(c:Character,key:string,x:number,y:number,customSheet?:Promise<HTMLCanvasElement>){const sheet=await (customSheet??characterSheet(c));if(disposed)return;const texture=this.textures.addCanvas(key,sheet)!;for(let row=0;row<4;row++)for(let col=0;col<9;col++)texture.add(row*9+col,0,col*64,row*64,64,64);return this.add.sprite(x,y,key,18).setOrigin(.5,.95).setScale(1.35).setDepth(y);}
   create(){
+   for(const [key,f] of Object.entries(referenceFrames)){const tex=this.textures.get(f.texture);if(!tex.has(key))tex.add(key,0,f.x,f.y,f.w,f.h);}
    this.add.image(0,0,'campus').setOrigin(0).setDisplaySize(info.width,info.height);this.cameras.main.setBounds(0,0,info.width,info.height);this.cameras.main.setScroll(0,150);this.cameras.main.roundPixels=true;
-   const resize=()=>{const w=this.scale.width,h=this.scale.height;this.cameras.main.setZoom(w<700?1.15:Math.max(w/info.width,h/info.height));};resize();this.scale.on('resize',resize);
+   const resize=()=>{const w=this.scale.width,h=this.scale.height,mobile=w<700,playHeight=mobile?Math.max(180,h-280):h;this.cameras.main.setViewport(0,mobile?140:0,w,playHeight).setZoom(mobile?Math.max(.8,playHeight/info.height):Math.max(w/info.width,h/info.height));};resize();this.scale.on('resize',resize);
    this.destination=this.add.ellipse(768,550,24,12,0xffedb0,.35).setStrokeStyle(2,0xffedb0).setVisible(false).setDepth(900);
    this.keys=this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE',false) as Record<string,Phaser.Input.Keyboard.Key>;
    places.forEach((p,i)=>{if(area==='adventure'){
@@ -51,11 +53,14 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
      this.tryGateway(i);
     });return;
    }
-   if(area==='village'&&i===0)doctorSprite().then(canvas=>{if(disposed)return;this.textures.addCanvas('dr-silicon',canvas);this.add.image(p.x,p.y,'dr-silicon').setOrigin(.5,.95).setScale(1.7).setDepth(p.y);}).catch(e=>live.current.onError(e.message));
-   else{const c={...defaultCharacter,...(stage?stageNpcCostumes[index]:{gender:i===2?'female':'male',body:i===1?'sturdy':'agile',hair:i===0?'bangs':i===1?'bedhead':'bob',hairColor:i===0?'#dae0e5':i===1?'#77452f':'#b298d1',outfitColor:i===0?'#e6e9e5':i===1?'#438674':'#695c98'})} as Character;this.sprite(c,'npc-'+i,p.x,p.y,area==='village'?(i===1?merchantSprite():i===2?crystalGuideSprite():undefined):undefined).catch(e=>live.current.onError(e.message));}
-   this.markers.push(this.add.text(p.x,p.y-109,'!',{fontFamily:'sans-serif',fontStyle:'bold',fontSize:'32px',color:'#ffe895',stroke:'#263145',strokeThickness:6}).setOrigin(.5).setDepth(1500).setVisible(!stage&&!(area==='village'&&i===2)));this.add.text(p.x,p.y+(stage?80:5),names[i],{fontSize:'16px',color:'#fff8dd',backgroundColor:'#152c36cc',padding:{x:8,y:4}}).setOrigin(.5,0).setDepth(1500);if(area==='village'&&i===2)return;this.add.zone(p.x,p.y-40,100,120).setInteractive({useHandCursor:true}).setDepth(1600).on('pointerdown',()=>{if(live.current.active)this.go(p.x,p.y+20,i);});});
-   if(area==='village')for(const t of [{x:230,y:420,text:'도너 상점'},{x:1330,y:485,text:'실리콘 결정 동굴'}])this.add.text(t.x,t.y,t.text,{fontSize:'20px',color:'#fff4d4',stroke:'#1a3547',strokeThickness:6}).setOrigin(.5).setDepth(1500);
-   this.add.text(info.exit.x,area==='village'?725:135,area==='village'?'↓ 나무 관문 · 터치해서 열기':stage?'↑ 모험 대륙으로 돌아가기':'↑ 세미 마을로 돌아가기',{fontSize:'18px',color:'#fff4d4',backgroundColor:'#193d43dd',padding:{x:12,y:10}}).setOrigin(.5).setDepth(1500).setInteractive().on('pointerdown',()=>{if(live.current.active)this.go(info.exit.x,area==='village'?795:info.exit.y,null);});
+   if(area==='village'||index===0){
+    const frame=area==='village'?(i===0?'doctor':i===1?'merchant':'lumi'):'lumi';
+    this.add.ellipse(p.x,p.y+1,45,13,0x111523,.22).setDepth(p.y-1);
+    const f=referenceFrames[frame],h=area==='village'?86:92;
+    this.add.image(p.x+(index===0?35:0),p.y,'characters',frame).setOrigin(.5,1).setDisplaySize(h*f.w/f.h,h).setDepth(p.y);
+   }else{const c={...defaultCharacter,...stageNpcCostumes[index]} as Character;this.sprite(c,'npc-'+i,p.x,p.y).catch(e=>live.current.onError(e.message));}
+   this.markers.push(this.add.text(p.x,p.y-109,'!',{fontFamily:'sans-serif',fontStyle:'bold',fontSize:'32px',color:'#ffe895',stroke:'#263145',strokeThickness:6}).setOrigin(.5).setDepth(1500).setVisible(!stage&&!(area==='village'&&i===2)));this.caption(p.x,p.y+(stage?75:20),names[i],stage?14:16);if(area==='village'&&i===2)return;this.add.zone(p.x,p.y-40,100,120).setInteractive({useHandCursor:true}).setDepth(1600).on('pointerdown',()=>{if(live.current.active)this.go(p.x,p.y+20,i);});});
+   if(area!=='village')this.caption(info.exit.x,105,stage?'모험 대륙으로':'세미 마을로',17).setInteractive({useHandCursor:true}).on('pointerdown',()=>{if(live.current.active)this.go(info.exit.x,info.exit.y,null);});
    if(area==='village'){
     const bubble=this.add.graphics().fillStyle(0xfff3cf,.98).lineStyle(2,0x795b37).fillRoundedRect(-125,-54,250,70,14).strokeRoundedRect(-125,-54,250,70,14).fillTriangle(-8,16,8,16,0,27);const words=this.add.text(0,-19,'무엇이 궁금하니?\n무엇이든 물어보렴',{fontSize:'17px',color:'#443421',align:'center',lineSpacing:5}).setOrigin(.5);this.speech=this.add.container(800,270,[bubble,words]).setDepth(1600).setVisible(false);
     this.gate=this.add.image(768,843,'journey-props',0).setDisplaySize(200,200).setDepth(850);
@@ -83,50 +88,50 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
    });
    this.game.events.on('navigate',(id:number)=>{const local=area==='adventure'?stageDefinitions.findIndex(s=>s.questId===id):stage?0:id;const p=places[local];if(p&&live.current.active)this.go(p.x,p.y+(area==='adventure'?0:20),area==='adventure'?null:local);});this.game.events.on('direction',(v:{x:number;y:number})=>{this.touch=v;});this.game.events.on('map-target',(p:{x:number;y:number})=>{if(live.current.active)this.go(p.x,p.y,null);});
   }
+  caption(x:number,y:number,text:string,fontSize=18){
+   const label=this.add.text(x,y,text,{resolution:2,fontFamily:'Noto Sans KR, sans-serif',fontSize:fontSize+'px',fontStyle:'bold',color:'#fff2d0',padding:{x:4,y:3},align:'center'}).setOrigin(.5).setDepth(1500);
+   const w=label.width+26,h=label.height+9,plate=this.add.graphics().setDepth(1499);
+   plate.fillStyle(0x10212d,.92).fillRoundedRect(x-w/2,y-h/2,w,h,h/2);plate.lineStyle(1.5,0xd0ad69,.95).strokeRoundedRect(x-w/2,y-h/2,w,h,h/2);plate.lineStyle(1,0x7e7555,.65).strokeRoundedRect(x-w/2+3,y-h/2+3,w-6,h-6,(h-6)/2);
+   return label;
+  }
+  prop(key:keyof typeof referenceFrames,x:number,y:number,width:number){const f=referenceFrames[key];return this.add.image(x,y,f.texture,key).setOrigin(.5,1).setDisplaySize(width,width*f.h/f.w).setDepth(y);}
   createLearningPlaza(){
    const center=learningPoints.board;
    if(index!==0){
-    const floor=this.add.graphics().setDepth(2);
-    const palette=[0x645679,0x53746e,0x566b61,0x80705f,0x9c8258,0x567369,0x627f8b,0x526c82,0x6b637d,0x695b7a,0x5a6b72,0x597682];
-    floor.lineStyle(112,0x1b2233,.8);
-    for(const point of [learningPoints.preview,learningPoints.reading,learningPoints.experiment,learningPoints.translation,learningPoints.review,{x:768,y:90}])floor.lineBetween(center.x,center.y,point.x,point.y);
-    floor.lineStyle(96,palette[index],.95);
-    for(const point of [learningPoints.preview,learningPoints.reading,learningPoints.experiment,learningPoints.translation,learningPoints.review,{x:768,y:90}])floor.lineBetween(center.x,center.y,point.x,point.y);
-    floor.fillStyle(palette[index],1).fillEllipse(center.x,center.y,440,330);
-    for(const key of learningDirections){const p=learningPoints[key];floor.fillEllipse(p.x,p.y,265,175);floor.lineStyle(3,0xcec0a0,.5).strokeEllipse(p.x,p.y,250,162);}
-    floor.lineStyle(2,0xd5ccba,.3).strokeEllipse(center.x,center.y,410,302).strokeEllipse(center.x,center.y,340,248);
+    const floor=this.add.graphics().setDepth(2),palette=[0x645679,0x53746e,0x566b61,0x80705f,0x9c8258,0x567369,0x627f8b,0x526c82,0x6b637d,0x695b7a,0x5a6b72,0x597682];
+    floor.lineStyle(112,0x1b2233,.8);for(const point of [...learningDirections.map(key=>learningPoints[key]),{x:768,y:90}])floor.lineBetween(center.x,center.y,point.x,point.y);
+    floor.lineStyle(96,palette[index],.95);for(const point of [...learningDirections.map(key=>learningPoints[key]),{x:768,y:90}])floor.lineBetween(center.x,center.y,point.x,point.y);
+    floor.fillStyle(palette[index],1).fillEllipse(center.x,center.y,440,330);for(const key of learningDirections){const p=learningPoints[key];floor.fillEllipse(p.x,p.y,265,175);floor.lineStyle(3,0xcec0a0,.5).strokeEllipse(p.x,p.y,250,162);}
+    floor.lineStyle(2,0xd5ccba,.3).strokeEllipse(center.x,center.y,410,302).strokeEllipse(center.x,center.y,350,260);
    }
-   const light=document.createElement('canvas');light.width=light.height=512;const ctx=light.getContext('2d')!;
-   const glow=ctx.createRadialGradient(256,256,0,256,256,256);glow.addColorStop(0,'rgba(255,244,213,0.45)');glow.addColorStop(.4,'rgba(247,230,194,0.26)');glow.addColorStop(1,'rgba(247,230,194,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,512,512);this.textures.addCanvas('learning-light',light);
+   for(const kind of ['light','shade']){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d')!,gradient=ctx.createRadialGradient(256,256,0,256,256,256);gradient.addColorStop(0,kind==='light'?'rgba(255,236,192,.36)':'rgba(4,12,30,.68)');gradient.addColorStop(.45,kind==='light'?'rgba(247,230,194,.22)':'rgba(4,12,30,.43)');gradient.addColorStop(1,kind==='light'?'rgba(247,230,194,0)':'rgba(4,12,30,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,512,512);this.textures.addCanvas('learning-'+kind,canvas);}
    const ids=[-5,-2,index===5?-3:-4,-6,0],labels=['예습 퀴즈','낡은 책 읽기','실험 과제','번역 퀴즈','복습 퀴즈'];
    learningDirections.forEach((key,i)=>{
     const p=learningPoints[key],row=live.current.activities[i];
-    const shadow=this.add.ellipse(p.x,p.y-24,290,180,0x0a1529,.22).setDepth(3);
-    const glow=this.add.image(p.x,p.y-15,'learning-light').setDisplaySize(520,380).setAlpha(0).setDepth(4);
-    const lantern=this.add.graphics().setDepth(p.y+1);const x=p.x-96,y=p.y-45;
-    lantern.fillStyle(0x171c29).fillRect(x-3,y-30,6,64);lantern.fillStyle(0x76603e).fillEllipse(x,y+35,28,8);lantern.fillStyle(0x252c36).fillRoundedRect(x-13,y-35,26,36,5);lantern.lineStyle(2,0xb39a64,.9).strokeRoundedRect(x-13,y-35,26,36,5);lantern.fillStyle(0x51432f).fillTriangle(x-17,y-36,x+17,y-36,x,y-49);
-    const bulb=this.add.ellipse(x,y-18,17,25,0xffe5a5,0).setDepth(p.y+2);
-    const label=this.add.text(p.x,p.y+30,labels[i]+(!row?.available?' · 없음':''),{fontSize:'19px',fontStyle:'bold',color:'#f7ebca',backgroundColor:'#121e2dee',padding:{x:14,y:8}}).setOrigin(.5).setDepth(1500);
-    const check=this.add.text(p.x-label.width/2-25,p.y+30,'✓',{fontSize:'26px',color:'#9fe276',stroke:'#102c20',strokeThickness:3}).setOrigin(.5).setDepth(1501).setVisible(false);
-    this.stationLights.push({shadow,glow,bulb,label,check,complete:false});
+    const shadow=this.add.image(p.x,p.y-20,'learning-shade').setDisplaySize(475,345).setAlpha(.6).setDepth(3);
+    const glow=this.add.image(p.x,p.y-20,'learning-light').setDisplaySize(550,410).setAlpha(0).setDepth(4);
+    const lantern=this.prop('lantern',p.x-110,p.y+2,36).setTint(0x9ba5b9);
+    const bulb=this.add.ellipse(p.x-110,p.y-62,13,19,0xffe5a5,0).setDepth(p.y+3);
+    const label=this.caption(p.x,p.y+34,labels[i]+(!row?.available?' · 없음':''),19);
+    const check=this.add.text(p.x-label.width/2-23,p.y+34,'✓',{resolution:2,fontFamily:'sans-serif',fontSize:'26px',color:'#a4df6c',stroke:'#203b26',strokeThickness:3}).setOrigin(.5).setDepth(1501).setVisible(false);
+    let asset:Phaser.GameObjects.Image|undefined;
     if(key==='reading'){
-     const books=readingSourceIds(index).length;this.book=this.add.image(p.x,p.y,'book-table-'+(books>1?'two':'one')).setOrigin(.5,1).setDisplaySize(135,120).setDepth(p.y);
-     if(books>2){const third=this.add.graphics().setDepth(p.y+1);third.fillStyle(0x452938).fillRoundedRect(p.x-10,p.y-69,27,42,3);third.lineStyle(2,0xd4af69).strokeRoundedRect(p.x-10,p.y-69,27,42,3);third.lineBetween(p.x-5,p.y-59,p.x+12,p.y-59);}
-    }else if(key==='translation')this.add.image(p.x,p.y,'translation-pc').setOrigin(.5,1).setDisplaySize(116,116).setDepth(p.y);
-    else if(key==='experiment'){
-     if(index===0){const kit=this.add.graphics().setDepth(p.y);kit.fillStyle(0x49342c).fillRoundedRect(p.x-65,p.y-50,130,38,5);kit.fillStyle(0x896846).fillRoundedRect(p.x-70,p.y-72,140,34,6);kit.lineStyle(3,0xb7bcc5);for(let j=0;j<5;j++)kit.lineBetween(p.x-44+j*20,p.y-60,p.x-24+j*20,p.y-48);for(let j=0;j<6;j++){kit.fillStyle(0x434d64).fillCircle(p.x-47+j*19,p.y-58+(j%2)*10,9);kit.fillStyle(0xa6aebe).fillCircle(p.x-49+j*19,p.y-61+(j%2)*10,5);}this.add.text(p.x+40,p.y-87,'Si',{fontSize:'19px',color:'#e6e9ee',backgroundColor:'#28384b',padding:{x:6,y:4}}).setDepth(p.y+1);}
-     else this.experimentTable(p.x,p.y);
-    }else if(key==='preview'){
-     const desk=this.add.graphics().setDepth(p.y);desk.fillStyle(0x433128).fillRect(p.x-53,p.y-30,12,30).fillRect(p.x+41,p.y-30,12,30);desk.fillStyle(0x926942).fillRoundedRect(p.x-67,p.y-49,134,26,5);desk.fillStyle(0x695036).fillRoundedRect(p.x-32,p.y-120,64,73,5);desk.lineStyle(3,0xc5a26d).strokeRoundedRect(p.x-32,p.y-120,64,73,5);desk.fillStyle(0xd6c7a2).fillRect(p.x-25,p.y-112,50,57);this.add.text(p.x,p.y-86,'?',{fontSize:'39px',color:'#524369'}).setOrigin(.5).setDepth(p.y+1);
-    }
+     this.book=asset=this.prop('reading',p.x,p.y-4,190);
+     if(readingSourceIds(index).length>2){const tex=this.textures.get('learning-props');if(!tex.has('extra-book'))tex.add('extra-book',0,592,146,190,125);this.add.image(p.x+41,p.y-95,'learning-props','extra-book').setDisplaySize(65,43).setDepth(p.y+1);}
+    }else if(key==='translation')asset=this.prop('translation',p.x,p.y-4,180);
+    else if(key==='experiment')asset=this.prop('experiment',p.x,p.y-4,210);
+    else if(key==='preview')asset=this.prop('preview',p.x,p.y-4,185);
+    else if(index===0)asset=this.prop('reading',p.x-61,p.y-5,118).setDepth(p.y-1);
+    asset?.setTint(0xb0b8cc);
+    this.stationLights.push({shadow,glow,bulb,label,check,lantern,asset,complete:false});
     const open=()=>{if(live.current.active&&!this.busy)this.go(p.x,p.y+10,ids[i]);};label.setInteractive({useHandCursor:true}).on('pointerdown',open);
-    if(key!=='review')this.add.zone(p.x,p.y-35,155,150).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',open);
+    if(key!=='review')this.add.zone(p.x,p.y-35,190,170).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',open);
    });
-   const pedestal=this.add.graphics().setDepth(center.y);
-   pedestal.fillStyle(0x131b2a,.45).fillEllipse(center.x,center.y+17,140,35);pedestal.fillStyle(0x363445).fillRoundedRect(center.x-55,center.y-33,110,51,9);pedestal.lineStyle(3,0xbaa16c).strokeRoundedRect(center.x-55,center.y-33,110,51,9);pedestal.fillStyle(0x856944).fillRoundedRect(center.x-68,center.y-53,136,29,9);pedestal.fillStyle(0x25384b).fillRoundedRect(center.x-48,center.y-98,96,60,5);pedestal.lineStyle(3,0xcdb87d).strokeRoundedRect(center.x-48,center.y-98,96,60,5);pedestal.fillStyle(0xd9d5b9).fillRect(center.x-39,center.y-89,78,40);pedestal.lineStyle(1,0x64717a,.5);for(let i=0;i<5;i++)pedestal.lineBetween(center.x-32,center.y-82+i*7,center.x+31,center.y-82+i*7);
-   this.add.text(center.x,center.y+42,'학습 진행판',{fontSize:'22px',fontStyle:'bold',color:'#ffedbc',backgroundColor:'#172333ee',padding:{x:12,y:7}}).setOrigin(.5).setDepth(1500);
-   this.progressText=this.add.text(center.x,center.y+82,'터치해서 보기',{fontSize:'17px',color:'#f4e8ca',backgroundColor:'#182538dd',padding:{x:8,y:5},align:'center'}).setOrigin(.5).setDepth(1500);
-   this.add.zone(center.x,center.y-12,180,210).setInteractive({useHandCursor:true}).setDepth(1602).on('pointerdown',()=>{if(live.current.active&&!this.busy)this.go(center.x,center.y+28,-7);});
+   this.prop('board',center.x,center.y+6,140);
+   this.caption(center.x,center.y+36,'학습 진행판',21);
+   this.add.text(center.x,center.y+72,'터치해서 보기',{resolution:2,fontFamily:'Noto Sans KR, sans-serif',fontSize:'16px',fontStyle:'bold',color:'#201827',stroke:'#d6c4d6',strokeThickness:2}).setOrigin(.5).setDepth(1500);
+   this.progressText=this.caption(center.x,center.y+104,'0/5 완료',17);
+   this.add.zone(center.x,center.y-12,205,240).setInteractive({useHandCursor:true}).setDepth(1602).on('pointerdown',()=>{if(live.current.active&&!this.busy)this.go(center.x,center.y+28,-7);});
   }
   activateStation(key:string){
    const props=live.current,row=props.activities.find(r=>r.id===key);
@@ -136,8 +141,8 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
   }
   updatePlaza(){
    const rows=live.current.activities;
-   this.stationLights.forEach((light,i)=>{const complete=!!rows[i]?.complete;if(light.complete!==complete){light.complete=complete;this.tweens.add({targets:light.glow,alpha:complete?1:0,duration:this.motion(650)});light.shadow.setAlpha(complete?.03:.22);light.bulb.setFillStyle(complete?0xffedbd:0x7b879a,complete?.95:.15);light.check.setVisible(complete);}});
-   const available=rows.filter(r=>r.available);this.progressText?.setText(`터치해서 보기 · ${available.filter(r=>r.complete).length}/${available.length} 완료`);
+   this.stationLights.forEach((light,i)=>{const complete=!!rows[i]?.complete;if(light.complete!==complete){light.complete=complete;this.tweens.add({targets:light.glow,alpha:complete?1:0,duration:this.motion(650)});light.shadow.setAlpha(complete?.05:.6);light.lantern.setTint(complete?0xffffff:0x9ba5b9);light.asset?.setTint(complete?0xffffff:0xb0b8cc);light.bulb.setFillStyle(complete?0xffedbd:0x7b879a,complete?.95:.15);light.check.setVisible(complete);}});
+   const available=rows.filter(r=>r.available);this.progressText?.setText(`${available.filter(r=>r.complete).length}/${available.length} 완료`);
   }
   updateSupply(){
    const p=live.current.supply,key=p&&!p.claimed?p.id:'';if(key===this.supplyId)return;this.supplyBox?.destroy();this.supplyBox=undefined;this.supplyId=key;if(!key)return;
@@ -231,7 +236,7 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
    if(next!==this.skinKey){this.skinKey=next;const token=++this.generation;this.sprite(props.character,'player-'+token,this.player?.x??spawn.x,this.player?.y??spawn.y).then(sprite=>{if(!sprite)return;if(token!==this.generation){sprite.destroy();return;}const entering=!this.player;this.player?.destroy();this.player=sprite.setDepth(playerDepth(area,sprite.y));if(entering&&area==='adventure'){if(destination!==null){this.path=routeToGateway(sprite.x,sprite.y,destination);this.pending=null;}else if(arrival===null)this.go(768,330,null);}this.cameras.main.startFollow(sprite,true,.12,.12);if(!this.label)this.label=this.add.text(0,0,'',{fontSize:'17px',color:'#fff9e4',backgroundColor:'#223644bb',padding:{x:7,y:3}}).setOrigin(.5);}).catch(e=>props.onError(e.message));}
    if(!this.player)return;const tutorialDone=[0,1,2].every(id=>props.completed.includes(id));this.speech?.setVisible(tutorialDone);if(area==='village')this.markers[0]?.setVisible(!tutorialDone);this.markers.forEach((m,i)=>m.setText(area==='adventure'?(!props.releasedStages[i]?'🔐 ':props.completed.includes(stageDefinitions[i].questId)?'✓ ':stageUnlocked(props.completed,i)?'':'🔒 ')+`Stage ${i+1}.\n${stageDefinitions[i].name}`:stage?(props.completed.includes(stage.questId)?'✓':'!'):i===0?([0,1,2].every(q=>props.completed.includes(q))?'✓':'!'):i===1?'$':'◈'));
    if(stage)this.markers.forEach(m=>m.setVisible(false));
-   this.label?.setPosition(this.player.x,this.player.y-108).setText(props.name).setDepth(1600);
+   this.label?.setPosition(this.player.x,this.player.y-108).setText(props.name).setDepth(1600).setVisible(false);
    if(stage)this.updatePlaza();if(area==='adventure')this.updateSupply();
    if(stage&&this.translationLabel){const translationText=translationLabel(area,props.translationStages);if(this.translationLabel.text!==translationText)this.translationLabel.setText(translationText);}
    if(this.busy)return;
@@ -257,7 +262,7 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
    if(Phaser.Input.Keyboard.JustDown(k.E)||Phaser.Input.Keyboard.JustDown(k.SPACE))this.game.events.emit('talk');
   }
  }
- const game=new Phaser.Game({type:Phaser.AUTO,parent:root.current,backgroundColor:'#284d42',scene:Campus,pixelArt:false,antialias:true,scale:{mode:Phaser.Scale.RESIZE,width:root.current.clientWidth,height:root.current.clientHeight},input:{activePointers:3}});
+ const game=new Phaser.Game({type:Phaser.AUTO,parent:root.current,backgroundColor:'#131e2c',scene:Campus,pixelArt:false,antialias:true,scale:{mode:Phaser.Scale.RESIZE,width:root.current.clientWidth,height:root.current.clientHeight},input:{activePointers:3}});
  const listeners=[['lab-talk','talk'],['lab-navigate','navigate'],['lab-direction','direction'],['lab-map-target','map-target']].map(([dom,event])=>{const fn=(e:Event)=>game.events.emit(event,(e as CustomEvent).detail);window.addEventListener(dom,fn);return {dom,fn};});
  return()=>{disposed=true;listeners.forEach(({dom,fn})=>window.removeEventListener(dom,fn));game.destroy(true);};
  },[area]);
