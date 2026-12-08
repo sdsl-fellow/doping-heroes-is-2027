@@ -38,6 +38,6 @@ test('diamond cube has tetrahedral nearest-neighbor bonds and a five-site vacanc
  assert.equal(siliconBondAngleDeg.toFixed(2),'109.47');
 });
 
-test('stage guides stand at their crossroads with room for the southern sign',()=>{
- for(const stage of stageDefinitions)assert.deepEqual(mapInfo(stage.area).npc,{x:768,y:stage.road});
+test('stage review guides move to the upper-right branch',()=>{
+ for(const stage of stageDefinitions)assert.deepEqual(mapInfo(stage.area).npc,{x:1136,y:300});
 });

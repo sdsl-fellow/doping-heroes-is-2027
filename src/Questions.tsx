@@ -31,7 +31,7 @@ export function AskQuestion({token,studentId,onBusy,onBack,onList}:Props){
    {!!draft.requestId&&!busy&&<p>같은 질문으로 다시 전송하면 중복 등록되지 않습니다.</p>}
    <button className="primary" disabled={busy||!draft.subject.trim()||!draft.question.trim()}>{busy?'질문 등록 중…':draft.requestId?'등록 결과 다시 확인':'질문 등록하기'}</button>
   </form>
- </>}<button disabled={busy} onClick={onBack}>Dr. 실리콘 메뉴로</button></section>;
+ </>}<button disabled={busy} onClick={onBack}>Dr. 세미 메뉴로</button></section>;
 }
 export function MyQuestions({token,onBusy,onBack}:Pick<Props,'token'|'onBusy'|'onBack'>){
  const [items,setItems]=useState<QuestionRecord[]>([]),[cursor,setCursor]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[loaded,setLoaded]=useState(false);
@@ -45,6 +45,6 @@ export function MyQuestions({token,onBusy,onBack}:Pick<Props,'token'|'onBusy'|'o
   {busy&&<p role="status">질문과 답변을 불러오는 중…</p>}{error&&<p role="alert">{error}</p>}
   {loaded&&!items.length&&<p>아직 등록한 질문이 없습니다.</p>}
   {items.map(q=><article className="qa-card" key={q.id}><small>{q.status} · {q.category||'일반 질문'}{q.stage>0&&` · ${stageDefinitions[q.stage-1]?.title||`Stage ${q.stage}`}`}</small><h3>{q.subject}</h3><small>질문 등록: {q.createdAt}</small><p className="qa-text">{q.question}</p>{q.answer?<div className="qa-answer"><strong>{q.answeredBy}의 답변</strong><p className="qa-text">{q.answer}</p>{q.answeredAt&&<small>답변 수정: {q.answeredAt}</small>}</div>:<p>교수·조교의 답변을 기다리고 있습니다.</p>}</article>)}
-  {cursor&&<button disabled={busy} onClick={()=>void load(true)}>이전 질문 더 보기</button>}<button disabled={busy} onClick={onBack}>Dr. 실리콘 메뉴로</button>
+  {cursor&&<button disabled={busy} onClick={()=>void load(true)}>이전 질문 더 보기</button>}<button disabled={busy} onClick={onBack}>Dr. 세미 메뉴로</button>
  </section>;
 }

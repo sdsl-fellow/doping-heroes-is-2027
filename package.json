@@ -1,13 +1,14 @@
 {
-  "name": "doping-heroes",
-  "version": "0.8.0",
+  "name": "doping-heroes-is-2027",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "backend": "node scripts/build-2027-backend.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

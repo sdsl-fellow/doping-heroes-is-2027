@@ -1,14 +1,16 @@
+import {APP_ID,CLOUD_ENDPOINT,DEMO_MODE,SESSION_KEY} from './config';
 import type {TranslationRound} from './translation-types';
 import type {Save} from './save';
 import {normalizeItemSave,toCloudItemSave} from './item-save.mjs';
 import {fromStoredSave,toStoredSave} from './completion-save.mjs';
 
-export const CLOUD_API_URL='https://script.google.com/macros/s/AKfycbwCOnyLFGNTq0IRTWK4xIzyCM4W-Z2vx2aPxpqKIbR5H-vv5DmBQTNGc84GE83DszEE/exec';
-const CLOUD_AUTH_KEY='doping-heroes:cloud-auth:v1';
+export const CLOUD_API_URL=CLOUD_ENDPOINT;
+const CLOUD_AUTH_KEY=SESSION_KEY;
 
 export type CloudSession={studentId:string;token:string;revision:number};
 export type CloudStudent={studentId:string;name:string;save:Save;revision:number};
-export type CloudResponse={ok:boolean;registrationToken?:string;mustChangePin?:boolean;pinChanged?:boolean;rank?:import('./Rank').RankData;qa?:import('./Questions').QuestionData;apiVersion?:number;release?:string;translationStages?:number[];content?:import('./LearningContent').ContentData;quiz?:TranslationRound;stage_layout?:number;item_schema?:number;token?:string;student?:CloudStudent;stages?:boolean[];allowed?:boolean;registered?:boolean;serverTime?:string;error?:{code:string;message:string}};
+export type ActivityCounts={translation?:Record<number,{done:number;total:number}>;review?:Record<number,{done:number;total:number}>};
+export type CloudResponse={ok:boolean;application?:string;activity?:ActivityCounts;daily?:any;roster?:any;registrationToken?:string;mustChangePin?:boolean;pinChanged?:boolean;rank?:import('./Rank').RankData;qa?:import('./Questions').QuestionData;apiVersion?:number;release?:string;translationStages?:number[];content?:import('./LearningContent').ContentData;quiz?:TranslationRound;stage_layout?:number;item_schema?:number;token?:string;student?:CloudStudent;stages?:boolean[];allowed?:boolean;registered?:boolean;serverTime?:string;error?:{code:string;message:string}};
 
 export class CloudError extends Error{
  code:string;response?:CloudResponse;
@@ -16,7 +18,7 @@ export class CloudError extends Error{
 }
 
 let stageRequest:Promise<CloudResponse>|null=null;
-let verifiedV25=false;
+let verified2027=false;
 
 async function fetchCloudJson(url:string,options:RequestInit):Promise<CloudResponse>{
  const response=await fetch(url,options);
@@ -27,16 +29,17 @@ async function fetchCloudJson(url:string,options:RequestInit):Promise<CloudRespo
 }
 
 async function request(body?:Record<string,unknown>):Promise<CloudResponse>{
- if(body&&!verifiedV25)await fetchCloudStages();
+ if(DEMO_MODE){const {demoRequest}=await import('./demo-cloud');const data=await demoRequest(body);if(!data.ok)throw new CloudError(data.error.code,data.error.message,data);return data;}
+ if(body&&!verified2027)await fetchCloudStages();
  if(body?.save)body={...body,save:toCloudItemSave(fromStoredSave(body.save))};
  const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),45000);
  try{
-  const options:RequestInit=body?{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(body),redirect:'follow',credentials:'omit',signal:controller.signal}:{method:'GET',redirect:'follow',credentials:'omit',cache:'no-store',signal:controller.signal};
+  const options:RequestInit=body?{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...body,application:APP_ID}),redirect:'follow',credentials:'omit',signal:controller.signal}:{method:'GET',redirect:'follow',credentials:'omit',cache:'no-store',signal:controller.signal};
   const data=await fetchCloudJson(CLOUD_API_URL,options);
   if(!body){
    if(!data.ok)throw new CloudError(data.error?.code??'CLOUD_ERROR',data.error?.message??'클라우드 요청에 실패했습니다.',data);
-   if(data.apiVersion!==25||data.item_schema!==3){verifiedV25=false;throw new CloudError('API_VERSION_MISMATCH','연결된 서버 버전이 현재 게임과 다릅니다. 페이지를 새로고침해 주세요. 저장은 전송하지 않았습니다.');}
-   verifiedV25=true;
+   if(data.apiVersion!==26||data.item_schema!==3||data.application!==APP_ID){verified2027=false;throw new CloudError('API_VERSION_MISMATCH','2027 게임 전용 서버가 아닙니다. 연결 주소를 확인해 주세요. 저장은 전송하지 않았습니다.');}
+   verified2027=true;
   }
   if(data.student)data.student.save=normalizeItemSave(fromStoredSave(data.student.save));
   if(!data.ok)throw new CloudError(data.error?.code??'CLOUD_ERROR',data.error?.message??'클라우드 요청에 실패했습니다.',data);
@@ -78,3 +81,7 @@ export const questionsCloud=(action:'qaCreate'|'qaList',token:string,args:Record
 export const fetchCloudRank=(token:string)=>request({action:'rank',token});
 
 export const changeCloudPin=(token:string,newPin:string,confirmPin:string)=>request({action:'changePin',token,newPin,confirmPin});
+
+export const activityCloud=(token:string)=>request({action:'activityProgress',token});
+export const dailyCloud=(token:string,action:string,baseRevision:number,args:Record<string,unknown>={})=>request({...args,action,token,baseRevision});
+export const adminRosterCloud=(token:string,args:Record<string,unknown>)=>request({...args,action:'adminRoster',token});

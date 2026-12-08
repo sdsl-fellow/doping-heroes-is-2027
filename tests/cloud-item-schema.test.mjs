@@ -2,16 +2,16 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 
-const built=await build({entryPoints:['src/cloud.ts'],bundle:true,write:false,format:'esm',platform:'node'});
+const built=await build({entryPoints:['src/cloud.ts'],bundle:true,write:false,format:'esm',platform:'node',define:{'import.meta.env':JSON.stringify({VITE_CLOUD_API_URL:'https://example.test/2027'})}});
 const moduleUrl=suffix=>'data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text+'\n//'+suffix).toString('base64');
 
-test('v25 is verified before any account request and all calls use only the new endpoint',async()=>{
- const api=await import(moduleUrl('v25-routing'));
+test('v26 is verified before any account request and all calls use only the new endpoint',async()=>{
+ const api=await import(moduleUrl('v26-routing'));
  const previousFetch=globalThis.fetch,previousWindow=globalThis.window,calls=[];
  globalThis.window={setTimeout,clearTimeout};
  globalThis.fetch=async(url,options)=>{
   calls.push({url,method:options.method,body:options.body});
-  return {text:async()=>JSON.stringify(options.method==='GET'?{ok:true,apiVersion:25,item_schema:3}:{ok:true,allowed:true})};
+  return {text:async()=>JSON.stringify(options.method==='GET'?{ok:true,apiVersion:26,item_schema:3,application:'doping-heroes-is-2027'}:{ok:true,allowed:true})};
  };
  try{
   const result=await api.checkCloudStudent('22221111');
@@ -19,7 +19,8 @@ test('v25 is verified before any account request and all calls use only the new 
   await api.loadCloud('token');
   assert.deepEqual(calls.map(c=>c.method),['GET','POST','POST']);
   assert.ok(calls.every(c=>c.url===api.CLOUD_API_URL));
-  assert.match(api.CLOUD_API_URL,/AKfycbwCOnyLFGNTq0IRTWK4xIzyCM4W-Z2vx2aPxpqKIbR5H-vv5DmBQTNGc84GE83DszEE/);
+  assert.equal(api.CLOUD_API_URL,'https://example.test/2027');
+  assert.equal(JSON.parse(calls[1].body).application,'doping-heroes-is-2027');
  }finally{globalThis.fetch=previousFetch;globalThis.window=previousWindow;}
 });
 
@@ -36,13 +37,13 @@ test('older or inaccessible servers receive no POST including saves',async()=>{
  }
 });
 
-test('verified v25 preserves equipment IDs and uses the 45-second request deadline',async()=>{
- const api=await import(moduleUrl('save-v25'));
+test('verified v26 preserves equipment IDs and uses the 45-second request deadline',async()=>{
+ const api=await import(moduleUrl('save-v26'));
  const previousFetch=globalThis.fetch,previousWindow=globalThis.window,calls=[],deadlines=[];
  globalThis.window={setTimeout:(fn,ms)=>{deadlines.push(ms);return setTimeout(fn,ms);},clearTimeout};
  globalThis.fetch=async(url,options)=>{
   calls.push(options);
-  return {text:async()=>JSON.stringify(options.method==='GET'?{ok:true,apiVersion:25,item_schema:3}:{ok:true})};
+  return {text:async()=>JSON.stringify(options.method==='GET'?{ok:true,apiVersion:26,item_schema:3,application:'doping-heroes-is-2027'}:{ok:true})};
  };
  try{
   await api.saveCloud('token',{item_schema:3,character:{hat:'H07'},purchased:['H07','H06'],completed:[],puzzle_completed:[]},1);
@@ -54,11 +55,11 @@ test('verified v25 preserves equipment IDs and uses the 45-second request deadli
 });
 
 test('concurrent first requests share one version check',async()=>{
- const api=await import(moduleUrl('parallel-v25'));
+ const api=await import(moduleUrl('parallel-v26'));
  const previousFetch=globalThis.fetch,previousWindow=globalThis.window,calls=[];
  let release;const gate=new Promise(resolve=>{release=resolve;});
  globalThis.window={setTimeout,clearTimeout};
- globalThis.fetch=async(url,options)=>{calls.push(options.method);if(options.method==='GET')await gate;return {text:async()=>JSON.stringify(options.method==='GET'?{ok:true,apiVersion:25,item_schema:3}:{ok:true})};};
+ globalThis.fetch=async(url,options)=>{calls.push(options.method);if(options.method==='GET')await gate;return {text:async()=>JSON.stringify(options.method==='GET'?{ok:true,apiVersion:26,item_schema:3,application:'doping-heroes-is-2027'}:{ok:true})};};
  try{
   const a=api.loadCloud('a'),b=api.loadCloud('b');
   assert.deepEqual(calls,['GET']);release();await Promise.all([a,b]);

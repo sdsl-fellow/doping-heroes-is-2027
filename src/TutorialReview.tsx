@@ -24,6 +24,6 @@ export function TutorialReview({request,onBusy,onBack}:{request:ContentRequest;o
  {q&&<><h3>{q.title}</h3><p className="question">{q.question}</p><div className="answers">{q.options?.map((option,i)=><button key={option.id} disabled={busy||result?.correct} aria-pressed={choice===option.id} onClick={()=>{setChoices(v=>({...v,[index]:option.id}));setResults(v=>{const next={...v};delete next[index];return next;});}}><b>{i+1}</b>{option.text}</button>)}</div><button className="primary" disabled={busy||!choice||result?.correct} onClick={()=>void answer()}>{busy?'서버 확인 중…':result?.correct?'정답입니다':'정답 확인'}</button>{result&&<p role="status">{result.explanation}</p>}</>}
  {busy&&!q&&<p role="status">튜토리얼 3문제를 불러오고 있습니다…</p>}
  {error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>setReload(v=>v+1)}>3문제 다시 불러오기</button></>}
- <div className="choices"><button disabled={busy||!questions.length||index===0} onClick={()=>setIndex(i=>i-1)}>이전 문제</button><button disabled={busy||!questions.length} onClick={()=>{if(index<2)setIndex(i=>i+1);else onBack();}}>{index<2?'다음 문제':'Dr. 실리콘 메뉴로'}</button></div>
+ <div className="choices"><button disabled={busy||!questions.length||index===0} onClick={()=>setIndex(i=>i-1)}>이전 문제</button><button disabled={busy||!questions.length} onClick={()=>{if(index<2)setIndex(i=>i+1);else onBack();}}>{index<2?'다음 문제':'Dr. 세미 메뉴로'}</button></div>
  </section>;
 }

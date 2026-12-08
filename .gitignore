@@ -6,3 +6,5 @@ dist/
 data/translation-stage1.csv
 data/translation-stage1.json
 public/campus.png
+
+qa-mobile.html

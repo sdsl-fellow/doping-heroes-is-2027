@@ -20,7 +20,7 @@ export const quests = [
     "dopant": "P"
   },
   {
-    "name": "상인 엔",
+    "name": "Mr. 모스",
     "symbol": "N",
     "title": "02 · 내 이름은 실리콘",
     "region": "도너 상점",
@@ -35,7 +35,7 @@ export const quests = [
       "알루미늄"
     ],
     "answer": 2,
-    "explanation": "실리콘은 전기가 흐르는 성질을 조절할 수 있어 다양한 반도체 소자를 만드는 데 사용됩니다. 제 이름 ‘Dr. 실리콘’도 여기에서 왔답니다!",
+    "explanation": "실리콘은 전기가 흐르는 성질을 조절할 수 있어 다양한 반도체 소자를 만드는 데 사용됩니다. 우리가 모험할 반도체 세계의 중요한 출발점이지요.",
     "reward": "n형 시료 · Nᴅ = 10¹⁵ cm⁻³",
     "dopant": "P"
   },
