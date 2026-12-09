@@ -55,13 +55,14 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
      this.tryGateway(i);
     });return;
    }
+   const npcX=p.x+(stage?48:0);
    if(area==='village'||index===0){
     const frame=area==='village'?(i===0?'doctor':i===1?'merchant':'lumi'):'lumi';
-    this.add.ellipse(p.x,p.y+1,45,13,0x111523,.22).setDepth(p.y-1);
+    this.add.ellipse(npcX,p.y+1,45,13,0x111523,.22).setDepth(p.y-1);
     const f=referenceFrames[frame],h=worldScale.npcHeight;
-    this.add.image(p.x+(index===0?35:0),p.y,'characters',frame).setOrigin(.5,1).setDisplaySize(h*f.w/f.h,h).setDepth(p.y);
-   }else{const c={...defaultCharacter,...stageNpcCostumes[index]} as Character;this.sprite(c,'npc-'+i,p.x,p.y).catch(e=>live.current.onError(e.message));}
-   this.markers.push(this.add.text(p.x,p.y-109,'!',{fontFamily:'sans-serif',fontStyle:'bold',fontSize:'32px',color:'#ffe895',stroke:'#263145',strokeThickness:6}).setOrigin(.5).setDepth(1500).setVisible(!stage&&!(area==='village'&&i===2)));this.caption(p.x,p.y+(stage?75:20),names[i],stage?14:16);if(area==='village'&&i===2)return;this.add.zone(p.x,p.y-40,100,120).setInteractive({useHandCursor:true}).setDepth(1600).on('pointerdown',()=>{if(live.current.active)this.go(p.x,p.y+20,i);});});
+    this.add.image(npcX,p.y,'characters',frame).setOrigin(.5,1).setDisplaySize(h*f.w/f.h,h).setDepth(p.y);
+   }else{const c={...defaultCharacter,...stageNpcCostumes[index]} as Character;this.sprite(c,'npc-'+i,npcX,p.y).catch(e=>live.current.onError(e.message));}
+   this.markers.push(this.add.text(p.x,p.y-109,'!',{fontFamily:'sans-serif',fontStyle:'bold',fontSize:'32px',color:'#ffe895',stroke:'#263145',strokeThickness:6}).setOrigin(.5).setDepth(1500).setVisible(!stage&&!(area==='village'&&i===2)));this.caption(npcX,index===0?p.y-worldScale.npcHeight-24:p.y+(stage?75:20),names[i],stage?14:16);if(area==='village'&&i===2)return;this.add.zone(npcX,p.y-40,100,120).setInteractive({useHandCursor:true}).setDepth(1600).on('pointerdown',()=>{if(live.current.active)this.go(p.x,p.y+20,i);});});
    if(area!=='village')this.caption(info.exit.x,stage?info.exit.y-156:105,stage?'모험 대륙으로':'세미 마을로',17).setInteractive({useHandCursor:true}).on('pointerdown',()=>{if(live.current.active)this.go(info.exit.x,info.exit.y,null);});
    if(area==='village'){
     const bubble=this.add.graphics().fillStyle(0xfff3cf,.98).lineStyle(2,0x795b37).fillRoundedRect(-125,-54,250,70,14).strokeRoundedRect(-125,-54,250,70,14).fillTriangle(-8,16,8,16,0,27);const words=this.add.text(0,-19,'무엇이 궁금하니?\n무엇이든 물어보렴',{fontSize:'17px',color:'#443421',align:'center',lineSpacing:5}).setOrigin(.5);this.speech=this.add.container(800,270,[bubble,words]).setDepth(1600).setVisible(false);
@@ -90,10 +91,12 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
    });
    this.game.events.on('navigate',(id:number)=>{const local=area==='adventure'?stageDefinitions.findIndex(s=>s.questId===id):stage?0:id;const p=places[local];if(p&&live.current.active)this.go(p.x,p.y+(area==='adventure'?0:20),area==='adventure'?null:local);});this.game.events.on('direction',(v:{x:number;y:number})=>{this.touch=v;});this.game.events.on('map-target',(p:{x:number;y:number})=>{if(live.current.active)this.go(p.x,p.y,null);});
   }
-  caption(x:number,y:number,text:string,fontSize=18){
-   const label=this.add.text(x,y,text,{resolution:2,fontFamily:'Noto Sans KR, sans-serif',fontSize:fontSize+'px',fontStyle:'bold',color:'#fff2d0',padding:{x:4,y:3},align:'center'}).setOrigin(.5).setDepth(1500);
+  caption(x:number,y:number,text:string,fontSize=18,sequence?:number){
+   const label=this.add.text(x,y,text,{resolution:2,fontFamily:'Noto Sans KR, sans-serif',fontSize:fontSize+'px',fontStyle:'bold',color:'#fff2d0',padding:{left:sequence?fontSize+12:4,right:4,top:3,bottom:3},align:'center'}).setOrigin(.5).setDepth(1500);
    const w=label.width+26,h=label.height+9,plate=this.add.graphics().setDepth(1499);
    plate.fillStyle(0x10212d,.92).fillRoundedRect(x-w/2,y-h/2,w,h,h/2);plate.lineStyle(1.5,0xd0ad69,.95).strokeRoundedRect(x-w/2,y-h/2,w,h,h/2);plate.lineStyle(1,0x7e7555,.65).strokeRoundedRect(x-w/2+3,y-h/2+3,w-6,h-6,(h-6)/2);
+   // Draw circled numerals explicitly; some Korean webfonts omit U+2460–2464.
+   if(sequence){const cx=x-label.width/2+fontSize/2+3;plate.lineStyle(1.5,0xfff2d0,1).strokeCircle(cx,y,fontSize*.43);this.add.text(cx,y,String(sequence),{resolution:2,fontFamily:'sans-serif',fontSize:fontSize*.65+'px',fontStyle:'bold',color:'#fff2d0'}).setOrigin(.5).setDepth(1500);}
    return label;
   }
   prop(key:keyof typeof referenceFrames,x:number,y:number,width:number){const f=referenceFrames[key];return this.add.image(x,y,f.texture,key).setOrigin(.5,1).setDisplaySize(width,width*f.h/f.w).setDepth(y);}
@@ -115,7 +118,7 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
     const propWidth=worldScale.props[key as keyof typeof worldScale.props],lanternX=p.x-(key==='review'?126:propWidth/2+28),lampScale=worldScale.props.lantern/36;
     const lantern=this.prop('lantern',lanternX,p.y+2,worldScale.props.lantern).setTint(0x9ba5b9);
     const bulb=this.add.ellipse(lanternX,p.y-62*lampScale,13*lampScale,19*lampScale,0xffe5a5,0).setDepth(p.y+3);
-    const label=this.caption(p.x,p.y+34,labels[i]+(!row?.available?' · 없음':''),19);
+    const label=this.caption(p.x,p.y+34,labels[i]+(!row?.available?' · 없음':''),19,i+1);
     const check=this.add.text(p.x-label.width/2-23,p.y+34,'✓',{resolution:2,fontFamily:'sans-serif',fontSize:'26px',color:'#a4df6c',stroke:'#203b26',strokeThickness:3}).setOrigin(.5).setDepth(1501).setVisible(false);
     let asset:Phaser.GameObjects.Image|undefined;
     if(key==='reading'){
@@ -124,11 +127,11 @@ export function World({activities,supply,onPreview,onProgress,onSupply,rootAccou
     }else if(key==='translation')asset=this.prop('translation',p.x,p.y-4,worldScale.props.translation);
     else if(key==='experiment')asset=this.prop('experiment',p.x,p.y-4,worldScale.props.experiment);
     else if(key==='preview')asset=this.prop('preview',p.x,p.y-4,worldScale.props.preview);
-    else if(index===0)asset=this.prop('reading',p.x-48,p.y-5,worldScale.props.review).setDepth(p.y-1);
+    else if(key==='review')asset=this.prop('reading',p.x-42,p.y-4,worldScale.props.review).setDepth(p.y-1);
     asset?.setTint(0xb0b8cc);
     this.stationLights.push({shadow,glow,bulb,label,check,lantern,asset,complete:false});
     const open=()=>{if(live.current.active&&!this.busy)this.go(p.x,p.y+10,ids[i]);};label.setInteractive({useHandCursor:true}).on('pointerdown',open);
-    if(key!=='review')this.add.zone(p.x,p.y-35,190,170).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',open);
+    this.add.zone(p.x+(key==='review'?-42:0),p.y-35,190,170).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',open);
    });
    this.prop('board',center.x,center.y+6,worldScale.props.board);
    this.caption(center.x,center.y+36,'학습 진행판',21);
