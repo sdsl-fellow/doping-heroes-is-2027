@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {playerPose,playerFeet,playerFace,labPreviewCharacter,playerFrameSize} from '../src/character-pose.mjs';
 import {playerArt} from '../src/player-art.mjs';
 import {catalog} from '../src/catalog.mjs';
+import {playerHeadArt} from '../src/player-head-fit.mjs';
 const types=[{gender:'male',species:'dog'},{gender:'female',species:'dog'},{gender:'neutral',species:'dog'},{gender:'neutral',species:'cat'}];
 test('all bodies walk with a planted foot, bounded hands and continuous attachments in every direction',()=>{
  assert.ok(playerFrameSize>=192);
@@ -16,6 +17,40 @@ test('all bodies walk with a planted foot, bounded hands and continuous attachme
   assert.ok(new Set(poses.slice(1).map(p=>JSON.stringify(p.legs))).size>=6,'walk cannot reuse only two poses');
   assert.equal(playerFace(c,0).eyes.length,2);assert.equal(playerFace(c,3).eyes.length,1);
   assert.equal(playerFace(c,1).eyes[0]+playerFace(c,3).eyes[0],64);
+ }
+});
+test('glasses use the visible eye centres measured on the selected artwork',()=>{
+ // Independent pixel measurements from the approved cropped head images.
+ const samples=[
+  [{gender:'neutral',species:'dog'},2,[[.393,.43],[.63,.43]]],
+  [{gender:'neutral',species:'dog'},3,[[.718,.398]]],
+  [{gender:'neutral',species:'cat'},2,[[.327,.584],[.672,.58]]],
+  [{gender:'male',hair:'bedhead'},2,[[.398,.695],[.657,.694]]],
+  [{gender:'female',hair:'curly_long'},2,[[.344,.649],[.594,.647]]],
+ ];
+ for(const [c,row,expected] of samples){
+  const p=playerPose(c,row),face=playerFace(c,row);
+  for(let i=0;i<expected.length;i++){
+   const [x,y]=face.points[i];assert.ok(Math.abs((x-p.head.x)/p.head.w+.5-expected[i][0])<.015);assert.ok(Math.abs((y-p.head.y)/p.head.h-expected[i][1])<.015);
+  }
+ }
+ // The asymmetrical female hair silhouette does not centre the face at x=32.
+ const female=playerFace({gender:'female',hair:'curly_long'});assert.ok((female.eyes[0]+female.eyes[1])/2<31.2);
+});
+test('eyewear follows the head once per walking phase, for every hairstyle and both pet bodies',()=>{
+ for(const type of types)for(const hair of ['bedhead','curly_long','bangs','bob','bangslong','afro'])for(const row of [1,2,3]){
+  const c={...type,hair},base=playerFace(c,row),still=playerPose(c,row),art=playerHeadArt(c,still.direction);
+  assert.ok(Math.abs(still.head.w-Math.min(33,art.rect[2]/art.rect[3]*still.head.h))<1e-8);
+  for(let f=1;f<=8;f++){
+   const p=playerPose(c,row,f),face=playerFace(c,row,f);
+   for(let i=0;i<face.points.length;i++){assert.ok(Math.abs(face.points[i][0]-base.points[i][0])<1e-8);assert.ok(Math.abs(face.points[i][1]-base.points[i][1]-p.bob)<1e-8);}
+  }
+ }
+});
+test('pet sleeves join the outside of the chest instead of its centre',()=>{
+ for(const species of ['cat','dog'])for(const body of ['sturdy','agile']){
+  const p=playerPose({gender:'neutral',species,body},2);
+  for(const a of p.arms){assert.ok(Math.abs(a.shoulder[0]-p.torso.x)>p.torso.w*.32);assert.ok(a.shoulder[1]<p.torso.y+p.torso.h*.35);}
  }
 });
 test('every wearable ID resolves to the correct directional art without changing inventory IDs',()=>{

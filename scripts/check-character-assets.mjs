@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {playerArt} from '../src/player-art.mjs';
+import {petGarmentArt} from '../src/pet-garment-art.mjs';
+{
+ const {width,height,rects}=petGarmentArt,bytes=fs.readFileSync('public/art-player-v03/pet-garments.png');
+ assert.equal(bytes.readUInt32BE(16),width);assert.equal(bytes.readUInt32BE(20),height);assert.equal(bytes[25],6);
+ assert.equal(rects.length,10);
+ for(const row of rects){assert.equal(row.length,3);for(const [x,y,w,h] of row)assert.ok(w>0&&h>0&&x>=0&&y>=0&&x+w<=width&&y+h<=height);}
+}
 for(const [name,{width,height,rects}] of Object.entries(playerArt)){
  const bytes=fs.readFileSync(`public/art-player-v02/${name}.png`);
  assert.equal(bytes.readUInt32BE(16),width,name);assert.equal(bytes.readUInt32BE(20),height,name);

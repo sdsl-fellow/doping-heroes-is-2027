@@ -1,12 +1,13 @@
 import type {Character} from './character';
 import {catalogItem} from './catalog.mjs';
 import {playerArt} from './player-art.mjs';
+import {petGarmentArt} from './pet-garment-art.mjs';
+import {legacyHeadRects,playerHeadArt} from './player-head-fit.mjs';
 import {playerFrameSize,playerPose} from './character-pose.mjs';
 import {loadGear} from './catalog-wear.ts';
 import {paintBackEquipment,paintTorsoEquipment,paintHandEquipment,paintFaceEquipment} from './player-equipment.ts';
 
 type Art=HTMLCanvasElement;
-type Rect=number[];
 type Pose=ReturnType<typeof playerPose>;
 const images=new Map<string,Promise<HTMLImageElement>>();
 const sheets=new Map<string,Promise<Art>>();
@@ -16,22 +17,13 @@ function canvas(w:number,h:number){const c=document.createElement('canvas');c.wi
 function image(name:string){
  if(!images.has(name))images.set(name,new Promise((resolve,reject)=>{
   const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>{images.delete(name);reject(new Error('캐릭터 그림을 불러오지 못했습니다. 새로고침해 주세요.'));};
-  im.src=name==='legacy-heads'?'./art-hero-v01/heads.png':'./art-player-v02/'+name+'.png';
+  im.src=name==='legacy-heads'?'./art-hero-v01/heads.png':name==='pet-garments'?'./art-player-v03/pet-garments.png':'./art-player-v02/'+name+'.png';
  }));return images.get(name)!;
 }
 const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
-const oldHeads:Rect[][]=[
- [[65,9,245,216],[387,10,246,215],[713,9,246,216]],
- [[74,263,224,208],[393,267,228,203],[723,263,223,209]],
- [[56,514,258,205],[390,517,242,202],[709,514,251,206]],
- [[74,755,231,246],[390,757,236,245],[720,755,227,247]],
- [[48,1019,272,257],[385,1024,247,253],[701,1021,273,258]],
- [[65,1294,242,207],[377,1291,252,208],[716,1291,237,212]],
-];
-const styles=['bedhead','bangs','bob','bangslong','curly_long','afro'];
 function part(name:string,im:HTMLImageElement,row:number,col:number,c?:Character){
  const key=[name,row,col,c?.skin,c?.hairColor].join('|');if(cutouts.has(key))return cutouts.get(key)!;
- const r=name==='legacy-heads'?oldHeads[row][col]:(playerArt[name as keyof typeof playerArt].rects[row][col]);
+ const r=name==='legacy-heads'?legacyHeadRects[row][col]:name==='pet-garments'?petGarmentArt.rects[row][col]:(playerArt[name as keyof typeof playerArt].rects[row][col]);
  const out=canvas(r[2],r[3]),ctx=out.getContext('2d')!;
  const flip=col===1&&(name==='heads'||name==='legacy-heads'||name==='dog'&&row===1);
  if(flip){ctx.translate(r[2],0);ctx.scale(-1,1);}
@@ -63,7 +55,7 @@ function bone(ctx:CanvasRenderingContext2D,im:Art,a:number[],b:number[],w:number
  else ctx.drawImage(im,-w/2,-.6,w,h);ctx.restore();
 }
 function drawHead(ctx:CanvasRenderingContext2D,c:Character,p:Pose,head:Art,hat?:Art){
- const h=p.head,w=Math.min(33,head.width/head.height*h.h),hood=catalogItem(c.hat)?.id==='H09';
+ const h=p.head,w=h.w,hood=catalogItem(c.hat)?.id==='H09';
  ctx.save();
  if(hat){
   ctx.beginPath();
@@ -77,14 +69,16 @@ function drawHat(ctx:CanvasRenderingContext2D,c:Character,p:Pose,hat?:Art){
  if(!hat)return;const h=p.head,hood=catalogItem(c.hat)?.id==='H09';
  const w=hood?(p.animal?27:31):p.animal?26:30;
  const height=hood?h.h+2:Math.min(23,hat.height/hat.width*w);
- const y=hood?h.y-1:Math.max(1.4,h.y+h.h*.47-height);
+ const brim=p.animal&&!p.cat?.30:.47;
+ const y=hood?h.y-1:Math.max(1.4,h.y+h.h*brim-height);
  at(ctx,hat,h.x+(p.side&&!hood?1.1:0),y,w,height);
 }
 function sleeve(ctx:CanvasRenderingContext2D,im:Art,arm:Pose['arms'][number],c:Character,p:Pose){
  const short=['C01','C07'].includes(catalogItem(c.outfit)?.id??''),armor=catalogItem(c.outfit)?.id==='C10';
- const w=(p.animal?4.6:short?5.1:armor?6:4.9)*p.width;
- if(p.animal||short||armor){
-  const end=[arm.shoulder[0]+(arm.elbow[0]-arm.shoulder[0])*.68,arm.shoulder[1]+(arm.elbow[1]-arm.shoulder[1])*.68];
+ const w=(p.animal?(p.cat?5:6.1):short?5.1:armor?6:4.9)*p.width;
+ if(short||armor){
+  const reach=p.animal?.94:.68;
+  const end=[arm.shoulder[0]+(arm.elbow[0]-arm.shoulder[0])*reach,arm.shoulder[1]+(arm.elbow[1]-arm.shoulder[1])*reach];
   bone(ctx,im,arm.shoulder,end,w);return;
  }
  // Bend a long sleeve at the same elbow as the underlying arm.
@@ -97,9 +91,8 @@ function sleeve(ctx:CanvasRenderingContext2D,im:Art,arm:Pose['arms'][number],c:C
 
 export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'='world'):Promise<Art>{
  const key=JSON.stringify([c,mode]);if(sheets.has(key))return sheets.get(key)!;
- const animal=c.gender==='neutral',newHead=c.hair==='bedhead'||c.hair==='curly_long';
- const headName=newHead?'heads':'legacy-heads';
- const names=[...(animal?[c.species]:['human',headName]),...(catalogItem(c.outfit)?['garments']:[]),...(catalogItem(c.shoes)?['shoes']:[]),...(catalogItem(c.hat)?['hats']:[])];
+ const animal=c.gender==='neutral',headInfo=playerHeadArt(c,0),headName=headInfo.name;
+ const names=[...(animal?[c.species]:['human',headName]),...(catalogItem(c.outfit)?['garments',...(animal?['pet-garments']:[])]:[]),...(catalogItem(c.shoes)?['shoes']:[]),...(catalogItem(c.hat)?['hats']:[])];
  const result=Promise.all([Promise.all(names.map(async name=>[name,await image(name)] as const)),loadGear(c)]).then(([entries,gear])=>{
   const columns=mode==='world'?9:1;
   const art=Object.fromEntries(entries),out=canvas(playerFrameSize*columns,playerFrameSize*4),ctx=out.getContext('2d')!;
@@ -107,11 +100,10 @@ export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'=
   for(let row=0;row<4;row++){
    const direction=row===0?2:row===2?0:1,bodyName=animal?c.species:'human';
    const bits=Array.from({length:animal?5:6},(_,r)=>part(bodyName,art[bodyName],r,direction,c));
-   const head=animal?bits[0]:part(headName,art[headName],newHead?(c.hair==='curly_long'?1:0):Math.max(0,styles.indexOf(c.hair)),direction,c);
+   const head=animal?bits[0]:part(headName,art[headName],headInfo.row,direction,c);
    const outfit=catalogItem(c.outfit),shoes=catalogItem(c.shoes),hat=catalogItem(c.hat);
-   // A pet's side panel uses the unbroken back fabric; the human side piece has
-   // an open armhole that would otherwise become a hole in the pet's belly.
-   const garment=outfit?.slot==='outfit'?part('garments',art.garments,Number(outfit.id.slice(1))-1,animal&&direction===1?2:direction):undefined;
+   const garmentName=animal?'pet-garments':'garments';
+   const garment=outfit?.slot==='outfit'?part(garmentName,art[garmentName],Number(outfit.id.slice(1))-1,direction):undefined;
    const armCloth=outfit?.slot==='outfit'?part('garments',art.garments,Number(outfit.id.slice(1))-1,direction+3):undefined;
    const foot=shoes?part('shoes',art.shoes,Number(shoes.assetCode.slice(1))-1,direction):undefined;
    const headwear=hat?part('hats',art.hats,Number(hat.assetCode.slice(1))-1,direction):undefined;
@@ -135,14 +127,17 @@ export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'=
      paintHandEquipment(ctx,c,p,gear,arm);
      if(!animal&&arm.near&&gear.weapon)bone(ctx,bits[2],arm.elbow,arm.hand,3.9*p.width,true,true);
     };
-    paintBackEquipment(ctx,c,p,gear);
-    if(animal){
-     ctx.save();ctx.translate(p.tail[0],p.tail[1]);ctx.rotate((f?.09*Math.sin(p.phase):0)*(p.side?1:.5));
-     const tw=p.cat?(p.side?12:7):14,th=p.cat?23:16;
+    const drawTail=()=>{
+     ctx.save();ctx.translate(p.tail[0]+(p.cat&&p.back?6:0),p.tail[1]);ctx.rotate((p.cat&&p.back?.38:0)+(f?.09*Math.sin(p.phase):0)*(p.side?1:.5));
+     const tw=p.cat?(p.side?12:5.5):p.back?10:14,th=p.cat?(p.back?19:23):p.back?11:16;
      // The tabby's side-view tail root is at the bottom-left of its cutout.
      ctx.drawImage(bits[4],-tw*(p.cat&&p.side?.19:.5),-th+2,tw,th);ctx.restore();
-    }
-    p.legs.filter(l=>!l.near).forEach(drawLeg);
+    };
+    paintBackEquipment(ctx,c,p,gear);
+    if(animal&&!p.back)drawTail();
+    const foreground=(leg:Pose['legs'][number])=>animal?(p.side?leg.near:p.back?!leg.front:leg.front):leg.near;
+    p.legs.filter(l=>!foreground(l)).forEach(drawLeg);
+    if(animal&&p.back)p.arms.forEach(drawArm);
     if(!animal)drawArm(p.arms[0]);
     if(!animal){
      at(ctx,bits[3],32,44.5+p.bob,p.side?10:13.9*p.width,6.7);
@@ -151,15 +146,15 @@ export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'=
     at(ctx,bits[animal?1:0],t.x,t.y,t.w,t.h);
     if(garment){
      const coat=outfit?.id==='C08',armor=outfit?.id==='C10',h=t.h+(animal?0:coat?4:armor?2:0);
-     if(animal&&p.side){ctx.save();ctx.translate(t.x,t.y+h/2);ctx.rotate(Math.PI/2);ctx.drawImage(garment,-h/2,-t.w/2,h,t.w);ctx.restore();}
-     else at(ctx,garment,t.x,t.y+(animal?.5:.3),t.w+(animal?0:1),h);
+     at(ctx,garment,t.x+(animal&&p.side?.8:0),t.y+(animal?.2:.3),t.w+(animal?(p.side?-1:0):1),h);
     }
     paintTorsoEquipment(ctx,c,p,gear);
-    if(animal){p.legs.filter(l=>l.near).forEach(drawLeg);p.arms.forEach(drawArm);}
+    if(animal){p.legs.filter(foreground).forEach(drawLeg);if(!p.back)p.arms.forEach(drawArm);}
     else drawArm(p.arms[1]);
     drawHead(ctx,c,p,head,headwear);
     drawHat(ctx,c,p,headwear);
     paintFaceEquipment(ctx,c,p,gear);
+    if(animal&&p.back)drawTail();
     ctx.restore();
    }
   }
