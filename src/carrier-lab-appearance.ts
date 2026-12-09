@@ -12,17 +12,15 @@ function line(ctx:CanvasRenderingContext2D,points:Point[],color:string,width:num
 function shade(color:string,amount:number){
  return '#'+[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*amount).toString(16).padStart(2,'0')).join('');
 }
-// Use the same horizontal body transform as the front-facing LPC frame.
-function bodyX(c:Character,x:number,y:number){
- const waist=Math.max(0,1-Math.abs(y-42)/9),upper=Math.max(0,1-Math.abs(y-38)/12);
- const width=(c.body==='sturdy'?70:56)*(c.gender==='female'?.91-.16*upper-.035*waist:1);
- return 32+(x-32)*width/64;
+// Attach to the illustrated body's logical 64-unit space.
+function bodyX(c:Character,x:number,_y:number){
+ return 32+(x-32)*(c.body==='agile'?.88:1.06)*(c.gender==='female'?.93:1);
 }
 function hands(c:Character):{left:Point;right:Point;wrist:Point;skin:string;scale:number}{
  if(c.gender==='neutral')return c.species==='dog'
   ?{left:[26,53],right:[36.5,53],wrist:[36.5,50.5],skin:'#f5f6f5',scale:.85}
   :{left:[28,48],right:[36,51],wrist:[36,48.5],skin:c.hairColor,scale:.7};
- return {left:[bodyX(c,20.5,47),47],right:[bodyX(c,43,47),47],wrist:[bodyX(c,44,43),43.5],skin:c.skin,scale:c.body==='agile'?.85:1};
+ return {left:[bodyX(c,24,48),48],right:[bodyX(c,40,48),48],wrist:[bodyX(c,40,45.5),45.5],skin:c.skin,scale:c.body==='agile'?.85:1};
 }
 
 function goggles(ctx:CanvasRenderingContext2D,c:Character){

@@ -1,9 +1,9 @@
-import {characterSheet,defaultCharacter} from './character';
+import {legacyCharacterSheet,defaultCharacter} from './character';
 
 // The guide uses the same 64 × 64 LPC body, palette and nearest-neighbor scale
 // as the other village NPCs. Only his stationary front-facing frame is needed.
 export async function doctorSprite():Promise<HTMLCanvasElement>{
- const sheet=await characterSheet({...defaultCharacter,gender:'male',body:'agile',hair:'bangs',hairColor:'#dae0e5',outfit:'C02',shoes:'F01'});
+ const sheet=await legacyCharacterSheet({...defaultCharacter,gender:'male',body:'agile',hair:'bangs',hairColor:'#dae0e5',outfit:'C02',shoes:'F01'});
  const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
  const ctx=canvas.getContext('2d')!;ctx.imageSmoothingEnabled=false;
  ctx.drawImage(sheet,0,128,64,64,0,0,64,64);

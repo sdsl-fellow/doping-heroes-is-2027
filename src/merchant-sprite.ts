@@ -1,9 +1,9 @@
-import {characterSheet,defaultCharacter} from './character';
+import {legacyCharacterSheet,defaultCharacter} from './character';
 
 // Merchant En keeps the village character proportions and the normal
 // four-direction walk cycle. Paint the approved apron at native sprite size.
 export async function merchantSprite():Promise<HTMLCanvasElement>{
- const sheet=await characterSheet({...defaultCharacter,gender:'male',body:'sturdy',hair:'bedhead',hairColor:'#77452f',outfit:'C02',outfitColor:'#f4e8d5',shoes:'F01'});
+ const sheet=await legacyCharacterSheet({...defaultCharacter,gender:'male',body:'sturdy',hair:'bedhead',hairColor:'#77452f',outfit:'C02',outfitColor:'#f4e8d5',shoes:'F01'});
  const canvas=document.createElement('canvas');canvas.width=576;canvas.height=256;
  const ctx=canvas.getContext('2d')!;ctx.imageSmoothingEnabled=false;ctx.drawImage(sheet,0,0);
  const rect=(x:number,y:number,w:number,h:number,color:string)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};

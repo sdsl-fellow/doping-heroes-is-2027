@@ -1,3 +1,4 @@
+import {illustratedCharacterSheet} from './illustrated-character.ts';
 import {catalogItem,migrateItemId} from './catalog.mjs';
 import {lootVariant} from './loot.mjs';
 import {decorateWearable} from './wearables.ts';
@@ -34,6 +35,13 @@ const cached=new Map<string,Promise<HTMLCanvasElement>>();
 const images=new Map<string,Promise<HTMLImageElement>>();
 function load(path:string){if(!images.has(path))images.set(path,new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>{images.delete(path);reject(new Error('캐릭터 이미지를 불러오지 못했습니다. 새로고침해 주세요.'));};img.src=base+path;}));return images.get(path)!;}
 export function characterSheet(c:Character):Promise<HTMLCanvasElement>{
+ if(c.gender!=='neutral')return illustratedCharacterSheet(c);
+ return legacyCharacterSheet(c);
+}
+export function characterFrameColumn(sheet:HTMLCanvasElement,frame:number){
+ return sheet.width/(sheet.height/4)===3?[0,1,1,0,2,2,2,0,1][frame]:frame;
+}
+export function legacyCharacterSheet(c:Character):Promise<HTMLCanvasElement>{
  c=renderCharacter(c);
  const key=JSON.stringify(c);if(cached.has(key))return cached.get(key)!;
  const result=loadGear(c).then(gear=>Promise.all(layers(c).filter(l=>!l.path.startsWith('weapon/')&&!l.path.startsWith('hat/')).map(async l=>({image:await load(l.path),path:l.path,color:l.color,bodyLayer:/^(body|legs|feet|torso)\//.test(l.path),animalHat:c.gender==='neutral'&&l.path.startsWith('hat/'),shadeRange:255}))).then(parts=>{

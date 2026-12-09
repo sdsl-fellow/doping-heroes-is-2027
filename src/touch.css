@@ -33,3 +33,6 @@
  .character-stage .rotation span{width:100%;min-width:0;padding:0 4px;white-space:nowrap}
  .character-stage>button{grid-column:1/-1;grid-row:5;width:100%;min-width:0;white-space:nowrap}
 }
+
+/* Keep the full-height illustrated avatar clear of its name on desktop. */
+@media(min-width:701px){.character-stage>canvas{margin-bottom:8px;flex-shrink:0}}

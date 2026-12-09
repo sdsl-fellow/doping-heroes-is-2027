@@ -15,7 +15,7 @@ export function CarrierEquipmentPreview({character,prepared,name}:{character:Cha
   Promise.all([characterSheet(preview),loadGear(gearCharacter)]).then(([base,gear])=>{
    if(cancelled)return;
    const out=ref.current?.getContext('2d');if(!out)return;
-   out.clearRect(0,0,256,256);out.imageSmoothingEnabled=false;out.drawImage(base,0,128,64,64,0,0,256,256);
+   out.clearRect(0,0,256,256);out.imageSmoothingEnabled=true;out.imageSmoothingQuality='high';const size=base.height/4;out.drawImage(base,0,2*size,size,size,0,0,256,256);
    out.save();out.scale(4,4);
    paintLabEquipment(out,character,prepared,gear.outfit);
    out.restore();

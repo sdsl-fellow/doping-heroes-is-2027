@@ -1,9 +1,9 @@
-import {characterSheet,defaultCharacter} from './character';
+import {legacyCharacterSheet,defaultCharacter} from './character';
 
 // Draw the approved crystal regalia directly on the normal 64×64, four-way
 // character sheet so the guide keeps the proportions and walk cycle of NPCs.
 export async function crystalGuideSprite():Promise<HTMLCanvasElement>{
- const sheet=await characterSheet({...defaultCharacter,gender:'female',body:'agile',hair:'bob',hairColor:'#b298d1',outfit:'C03',shoes:'F07',hat:'none',accessory:'none'});
+ const sheet=await legacyCharacterSheet({...defaultCharacter,gender:'female',body:'agile',hair:'bob',hairColor:'#b298d1',outfit:'C03',shoes:'F07',hat:'none',accessory:'none'});
  const canvas=document.createElement('canvas');canvas.width=576;canvas.height=256;
  const ctx=canvas.getContext('2d')!;ctx.imageSmoothingEnabled=false;ctx.drawImage(sheet,0,0);
  const rect=(x:number,y:number,w:number,h:number,color:string)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};

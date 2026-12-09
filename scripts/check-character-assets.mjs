@@ -1,5 +1,11 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+// The native illustrated atlases must ship intact beside the legacy pet layers.
+for(const [name,width,height] of [['bodies',1024,1536],['heads',1024,1536],['clothing',887,1774]]){
+ const bytes=fs.readFileSync(`public/art-hero-v01/${name}.png`);
+ assert.equal(bytes.readUInt32BE(16),width,name);assert.equal(bytes.readUInt32BE(20),height,name);
+ assert.equal(bytes[25],6,`${name}: expected RGBA transparency`);
+}
 import {layers,defaultCharacter,hairStyles,outfits,validCharacter} from '../src/character.ts';
 import {equipment,availableCharacter,unlocked} from '../src/equipment.ts';
 const fullyEquipped={...defaultCharacter,outfit:'C03',hat:'H01',weapon:'W01',shoes:'F04'};
