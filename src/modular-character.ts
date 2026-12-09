@@ -12,7 +12,7 @@ type Pose=ReturnType<typeof playerPose>;
 const images=new Map<string,Promise<HTMLImageElement>>();
 const sheets=new Map<string,Promise<Art>>();
 const cutouts=new Map<string,Art>();
-const sleeves=new WeakMap<Art,[Art,Art]>();
+const sleeveFabrics=new WeakMap<Art,Art>();
 function canvas(w:number,h:number){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function image(name:string){
  if(!images.has(name))images.set(name,new Promise((resolve,reject)=>{
@@ -76,17 +76,45 @@ function drawHat(ctx:CanvasRenderingContext2D,c:Character,p:Pose,hat?:Art){
 function sleeve(ctx:CanvasRenderingContext2D,im:Art,arm:Pose['arms'][number],c:Character,p:Pose){
  const short=['C01','C07'].includes(catalogItem(c.outfit)?.id??''),armor=catalogItem(c.outfit)?.id==='C10';
  const w=(p.animal?(p.cat?5:6.1):short?5.1:armor?6:4.9)*p.width;
+ // The isolated sleeve artwork has an empty mannequin opening. Only its
+ // exterior fabric belongs on a worn sleeve; that dark oval must never cover
+ // the continuous arm/foreleg underneath. Fit the fabric to the same bones.
+ if(!sleeveFabrics.has(im))sleeveFabrics.set(im,section(im,im.width*.25,im.height*.18,im.width*.5,im.height*(armor?.12:.28)));
+ const fabric=sleeveFabrics.get(im)!;
+ const tube=(a:number[],b:number[],top:number,bottom:number,cap:boolean,hem:boolean)=>{
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+  ctx.save();ctx.translate(a[0],a[1]);ctx.rotate(-Math.atan2(dx,dy));
+  ctx.beginPath();ctx.moveTo(-top/2,0);
+  if(cap)ctx.bezierCurveTo(-top/2,-2,top/2,-2,top/2,0);
+  else ctx.lineTo(top/2,0);
+  ctx.bezierCurveTo(top/2,length*.4,bottom/2,length*.8,bottom/2,length);
+  ctx.quadraticCurveTo(0,length+.45,-bottom/2,length);
+  ctx.bezierCurveTo(-bottom/2,length*.8,-top/2,length*.4,-top/2,0);ctx.closePath();
+  ctx.save();ctx.clip();
+  ctx.drawImage(fabric,-top/2,-1.5,top,length+2.5);
+  const shade=ctx.createLinearGradient(-top/2,0,top/2,0);
+  shade.addColorStop(0,'rgba(42,30,27,.20)');shade.addColorStop(.3,'rgba(255,255,255,.10)');shade.addColorStop(.65,'rgba(255,255,255,0)');shade.addColorStop(1,'rgba(42,30,27,.22)');
+  ctx.fillStyle=shade;ctx.fillRect(-top/2,-2,top,length+3);ctx.restore();
+  if(hem){
+   // A narrow seam crosses the fabric. The limb remains visible immediately
+   // below it, with no opaque cuff interior or detached lower-arm overlay.
+   ctx.beginPath();ctx.moveTo(-bottom/2,length-.35);ctx.quadraticCurveTo(0,length+.05,bottom/2,length-.35);
+   ctx.strokeStyle=armor?'#b4914b':'rgba(67,51,44,.38)';ctx.lineWidth=armor?.48:.25;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(-bottom/2+.15,length-.8);ctx.quadraticCurveTo(0,length-.4,bottom/2-.15,length-.8);
+   ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=.2;ctx.stroke();
+  }
+  ctx.restore();
+ };
  if(short||armor){
   const reach=p.animal?.94:.68;
   const end=[arm.shoulder[0]+(arm.elbow[0]-arm.shoulder[0])*reach,arm.shoulder[1]+(arm.elbow[1]-arm.shoulder[1])*reach];
-  bone(ctx,im,arm.shoulder,end,w);return;
+  const cuff=(p.animal?(p.cat?3.5:4.3):4.1)*p.width;
+  tube(arm.shoulder,end,w,cuff,true,true);return;
  }
- // Bend a long sleeve at the same elbow as the underlying arm.
- ctx.save();const middle=arm.elbow;
- if(!sleeves.has(im))sleeves.set(im,[section(im,0,0,im.width,im.height*.55),section(im,0,im.height*.48,im.width,im.height*.52)]);
- const [upper,lower]=sleeves.get(im)!;
- bone(ctx,upper,arm.shoulder,middle,w);
- bone(ctx,lower,middle,arm.wrist,w*.82);ctx.restore();
+ // Overlap the two fabric segments at the elbow, with a cuff only at the wrist.
+ const middle=arm.elbow,overlap=[middle[0]+(arm.wrist[0]-middle[0])*.08,middle[1]+(arm.wrist[1]-middle[1])*.08];
+ tube(arm.shoulder,overlap,w,w*.82,true,false);
+ tube(middle,arm.wrist,w*.82,(p.animal?(p.cat?3.4:4.2):3.7)*p.width,false,true);
 }
 
 export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'='world'):Promise<Art>{
@@ -137,7 +165,7 @@ export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'=
     if(animal&&!p.back)drawTail();
     const foreground=(leg:Pose['legs'][number])=>animal?(p.side?leg.near:p.back?!leg.front:leg.front):leg.near;
     p.legs.filter(l=>!foreground(l)).forEach(drawLeg);
-    if(animal&&p.back)p.arms.forEach(drawArm);
+    if(animal)p.arms.filter(a=>p.back||p.side&&!a.near).forEach(drawArm);
     if(!animal)drawArm(p.arms[0]);
     if(!animal){
      at(ctx,bits[3],32,44.5+p.bob,p.side?10:13.9*p.width,6.7);
@@ -149,7 +177,7 @@ export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'=
      at(ctx,garment,t.x+(animal&&p.side?.8:0),t.y+(animal?.2:.3),t.w+(animal?(p.side?-1:0):1),h);
     }
     paintTorsoEquipment(ctx,c,p,gear);
-    if(animal){p.legs.filter(foreground).forEach(drawLeg);if(!p.back)p.arms.forEach(drawArm);}
+    if(animal){p.legs.filter(foreground).forEach(drawLeg);if(!p.back)p.arms.filter(a=>!p.side||a.near).forEach(drawArm);}
     else drawArm(p.arms[1]);
     drawHead(ctx,c,p,head,headwear);
     drawHat(ctx,c,p,headwear);

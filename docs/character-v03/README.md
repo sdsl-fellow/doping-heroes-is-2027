@@ -1,5 +1,7 @@
 # Character fit correction — 2026-12-09
 
+**Follow-up:** the first fit review below missed an opaque empty sleeve opening covering the foreleg. The corrected sleeve renderer and its enlarged comparison are documented in [sleeve-correction.md](sleeve-correction.md). The earlier board does not demonstrate correct sleeve attachment.
+
 The previous renderer passed structural checks but still fitted glasses to a generic head box and reused human shirts on pets. The user's screenshot exposed the visual problems: off-centre lenses and sleeves that looked like pockets on the chest.
 
 ## Corrections
