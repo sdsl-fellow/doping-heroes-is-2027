@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
-import {characterSheet,type Character} from './character';
+import type {Character} from './character';
+import {modularCharacterSheet} from './modular-character';
+import {labPreviewCharacter} from './character-pose.mjs';
 import {loadGear} from './catalog-wear';
 import {paintLabEquipment} from './carrier-lab-appearance';
 
@@ -8,11 +10,9 @@ export function CarrierEquipmentPreview({character,prepared,name}:{character:Cha
  const ref=useRef<HTMLCanvasElement>(null),[error,setError]=useState('');
  useEffect(()=>{
   let cancelled=false;setError('');
-  const tools=prepared.includes('T09')||prepared.includes('T06');
-  const replaceAccessory=prepared.includes('A04')||prepared.includes('A03')&&character.accessory==='A03';
-  const preview={...character,weapon:tools?'none':character.weapon,accessory:replaceAccessory?'none':character.accessory};
+  const preview=labPreviewCharacter(character,prepared);
   const gearCharacter={...character,hat:'none',shoes:'none',outfit:'T06',weapon:'none',accessory:'none'};
-  Promise.all([characterSheet(preview),loadGear(gearCharacter)]).then(([base,gear])=>{
+  Promise.all([modularCharacterSheet(preview,'lab'),loadGear(gearCharacter)]).then(([base,gear])=>{
    if(cancelled)return;
    const out=ref.current?.getContext('2d');if(!out)return;
    out.clearRect(0,0,256,256);out.imageSmoothingEnabled=true;out.imageSmoothingQuality='high';const size=base.height/4;out.drawImage(base,0,2*size,size,size,0,0,256,256);
