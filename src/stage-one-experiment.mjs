@@ -1,1 +1,2 @@
-export const STAGE_ONE_EXPERIMENT_POINT={x:768,y:837};
+import {learningPoints} from './stage-space.mjs';
+export const STAGE_ONE_EXPERIMENT_POINT=learningPoints.experiment;

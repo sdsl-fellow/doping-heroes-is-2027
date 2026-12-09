@@ -4,8 +4,8 @@ import {route,walkable} from '../src/navigation.mjs';
 import {stageProps} from '../src/stage-props.mjs';
 import {translationAvailable,translationLabel,supportedTranslationStages} from '../src/translation-availability.mjs';
 import {activityRows,progressSummary} from '../src/learning-progress.mjs';
-test('each lower-right translation terminal is reachable from the central plaza',()=>{
- for(let stage=1;stage<=12;stage++){const p=stageProps[stage-1].pcApproach,area=`stage-${stage}`;assert.ok(p.x>768&&p.y>520);assert.ok(walkable(p.x,p.y,area));assert.deepEqual(route(768,520,p.x,p.y,area).at(-1),p);}
+test('each upper-right translation terminal is reachable from the central plaza',()=>{
+ for(let stage=1;stage<=12;stage++){const p=stageProps[stage-1].pcApproach,area=`stage-${stage}`;assert.ok(p.x>768&&p.y<520);assert.ok(walkable(p.x,p.y,area));assert.deepEqual(route(768,520,p.x,p.y,area).at(-1),p);}
 });
 for(const stage of [7,9,10,11,12])test(`Stage ${stage} translation requires live server support`,()=>{
  assert.equal(translationAvailable(`stage-${stage}`,[1,2,3]),false);

@@ -6,11 +6,11 @@ import {missingStageExperiments} from '../src/stage-experiments.mjs';
 import {clusterSites,cubeEdges,latticeAtoms,latticeBonds,missingAtoms,projectAtom,siliconBondLengthNm,siliconBondAngleDeg,siliconLatticeConstantNm} from '../src/diamond-lattice.mjs';
 import {mapInfo,stageDefinitions} from '../src/maps.mjs';
 
-test('Stage 1 experiment is reachable down the center path and gates Stage 1',()=>{
+test('Stage 1 experiment is reachable at the north activity platform and gates Stage 1',()=>{
  const target=STAGE_ONE_EXPERIMENT_POINT;
- assert.equal(target.y,837);
+ assert.equal(target.y,210);
  assert.equal(walkable(target.x,target.y,'stage-1'),true);
- const path=route(768,210,target.x,target.y,'stage-1');
+ const start=mapInfo('stage-1').spawn;const path=route(start.x,start.y,target.x,target.y,'stage-1');
  assert.ok(path.length);assert.ok(path.every(p=>walkable(p.x,p.y,'stage-1')));
  assert.ok(Math.hypot(path.at(-1).x-target.x,path.at(-1).y-target.y)<20);
  assert.deepEqual(missingStageExperiments({puzzle_completed:[]},0),[0]);
@@ -38,6 +38,6 @@ test('diamond cube has tetrahedral nearest-neighbor bonds and a five-site vacanc
  assert.equal(siliconBondAngleDeg.toFixed(2),'109.47');
 });
 
-test('stage review guides move to the upper-right branch',()=>{
- for(const stage of stageDefinitions)assert.deepEqual(mapInfo(stage.area).npc,{x:1136,y:300});
+test('stage review guides move to the lower-right branch',()=>{
+ for(const stage of stageDefinitions)assert.deepEqual(mapInfo(stage.area).npc,{x:1216,y:690});
 });

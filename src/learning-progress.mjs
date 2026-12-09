@@ -3,13 +3,7 @@ import {bookSources} from './book-progress.mjs';
 import {requiredStageExperiments} from './stage-experiments.mjs';
 import {stageDefinitions} from './maps.mjs';
 
-// Counterclockwise from the upper left. The north path is always the exit.
-/** @type {Record<string,{x:number,y:number}>} */
-export const learningPoints = {
-  preview:{x:400,y:300}, reading:{x:320,y:650}, experiment:{x:768,y:870},
-  translation:{x:1216,y:650}, review:{x:1136,y:300}, board:{x:768,y:520}
-};
-export const learningDirections = ['preview','reading','experiment','translation','review'];
+export {learningPoints,learningDirections} from './stage-space.mjs';
 export function activityRows(save, stage, counts={}) {
   const sources=readingSourceIds(stage), read=new Set(bookSources(save));
   const needs=requiredStageExperiments[stage]??[];

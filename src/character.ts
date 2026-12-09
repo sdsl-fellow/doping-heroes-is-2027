@@ -39,7 +39,7 @@ export function characterSheet(c:Character):Promise<HTMLCanvasElement>{
  return legacyCharacterSheet(c);
 }
 export function characterFrameColumn(sheet:HTMLCanvasElement,frame:number){
- return sheet.width/(sheet.height/4)===3?[0,1,1,0,2,2,2,0,1][frame]:frame;
+ return sheet.width/(sheet.height/4)===3?[0,1,1,0,0,2,2,0,0][frame]:frame;
 }
 export function legacyCharacterSheet(c:Character):Promise<HTMLCanvasElement>{
  c=renderCharacter(c);

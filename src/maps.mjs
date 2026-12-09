@@ -1,6 +1,7 @@
+import {learningPoints,stageEntrance,stageExit} from './stage-space.mjs';
 // Quest IDs remain stable across the visible curriculum reorder.
 export const stageDefinitions=[
- {name:'결정 동굴',questId:3,art:1,road:465,background:'./art-v01/crystal-cave.webp'},
+ {name:'결정 동굴',questId:3,art:1,road:465,background:'./art-v01/crystal-cave-south-entry.webp'},
  {name:'에너지 밴드 계곡',questId:4,art:3,road:495},
  {name:'캐리어 습지',questId:5,art:4,road:470},
  {name:'드리프트 협곡',questId:7,art:6,road:500},
@@ -16,7 +17,7 @@ export const stageDefinitions=[
 export const stageIndex=area=>stageDefinitions.findIndex(s=>s.area===area);
 export const stageForQuest=id=>stageDefinitions.find(s=>s.questId===id);
 export const gatewayLocations=stageDefinitions.map((s,i)=>({x:[246,584,946,1289][i%4],y:[352,558,760][Math.floor(i/4)],index:i}));
-export function mapInfo(area){const stage=stageDefinitions[stageIndex(area)];return stage?{width:1536,height:1024,image:stage.background??(stage.art?`./stages/stage-${stage.art}.webp`:`./stages-v3/stage-${stage.index+1}.webp`),frame:stage.art?stage.art-1:stage.index,npc:{x:1136,y:300},title:stage.title,spawn:{x:768,y:730},exit:{x:768,y:80}}:area==='adventure'?{width:1536,height:1024,image:'./art-v01/adventure.webp',title:'모험 대륙 · 12개 Stage',spawn:{x:768,y:200},exit:{x:768,y:70}}:{width:1536,height:1536,image:'./art-v01/village.webp',title:'세미 마을',spawn:{x:768,y:590},exit:{x:768,y:955}};}
+export function mapInfo(area){const stage=stageDefinitions[stageIndex(area)];return stage?{width:1536,height:1024,image:stage.background??(stage.art?`./stages/stage-${stage.art}.webp`:`./stages-v3/stage-${stage.index+1}.webp`),frame:stage.art?stage.art-1:stage.index,npc:learningPoints.review,title:stage.title,spawn:stageEntrance,exit:stageExit}:area==='adventure'?{width:1536,height:1024,image:'./art-v01/adventure.webp',title:'모험 대륙 · 12개 Stage',spawn:{x:768,y:200},exit:{x:768,y:70}}:{width:1536,height:1536,image:'./art-v01/village.webp',title:'세미 마을',spawn:{x:768,y:590},exit:{x:768,y:955}};}
 /** @param {string} area @param {number|null} arrival */
 export function arrivalPoint(area,arrival=null){if(area==='adventure'&&Number.isInteger(arrival)&&gatewayLocations[arrival]){const p=gatewayLocations[arrival];return {x:p.x,y:p.y+65};}return mapInfo(area).spawn;}
 

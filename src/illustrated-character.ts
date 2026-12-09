@@ -73,7 +73,7 @@ function clothing(ctx:CanvasRenderingContext2D,c:Character,art:HTMLImageElement,
  const h=index===7?19.5:index===9?18:15.2,w=r[2]/r[3]*h;
  ctx.drawImage(art,...r,32-w/2,34+bob,w,h);
 }
-function footwear(ctx:CanvasRenderingContext2D,c:Character,g:Gear,body:HTMLCanvasElement,r:Rect,neck:number,scale:number,bob:number){
+function footwear(ctx:CanvasRenderingContext2D,c:Character,g:Gear,body:HTMLCanvasElement,r:Rect,neck:number,scale:number,shoeHeight:number){
  // Follow each foot's actual stride silhouette, including alternating heights.
  const pixels=body.getContext('2d')!.getImageData(0,0,body.width,body.height).data;
  const split=Math.max(1,Math.min(r[2]-1,Math.round(neck-r[0])));
@@ -81,9 +81,10 @@ function footwear(ctx:CanvasRenderingContext2D,c:Character,g:Gear,body:HTMLCanva
   let left=hi,right=lo,top=r[3],bottom=-1;
   for(let y=Math.floor(r[3]*.76);y<r[3];y++)for(let x=lo;x<hi;x++)if(pixels[(y*r[2]+x)*4+3]>128){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
   if(bottom<0||right-left<8)continue;
-  const x=32+(r[0]+left-neck)*scale,y=33.5+top*scale+bob,w=(right-left+1)*scale,h=(bottom-top+1)*scale;
+  const ankle=62-shoeHeight,footY=(y:number)=>ankle+(y/r[3]-.76)/.24*shoeHeight;
+  const x=32+(r[0]+left-neck)*scale,y=footY(top),w=(right-left+1)*scale,h=footY(bottom+1)-y;
   if(g.shoes){const im=g.shoes;ctx.drawImage(im,im.width*.48,0,im.width*.52,im.height,x,y,w,h);}
-  else{ctx.fillStyle=c.skin;ctx.strokeStyle='#604333';ctx.lineWidth=.4;ctx.beginPath();ctx.roundRect(x+w*.17,54.8+bob,w*.66,Math.max(2,y+h*.75-54.8-bob),.7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(x+w/2,y+h*.72,w*.48,h*.28,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
+  else{ctx.fillStyle=c.skin;ctx.strokeStyle='#604333';ctx.lineWidth=.4;ctx.beginPath();ctx.roundRect(x+w*.17,ankle-.35,w*.66,Math.max(1,y+h*.75-ankle+.35),.7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(x+w/2,y+h*.72,w*.48,h*.28,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
  }
 }
 export function illustratedCharacterSheet(c:Character):Promise<HTMLCanvasElement>{
@@ -101,9 +102,13 @@ export function illustratedCharacterSheet(c:Character):Promise<HTMLCanvasElement
    const body=bodyParts[direction][step],r=bodies[direction][step],scale=28.5/r[3],neck=[182,514,846][step];
    const width=(c.body==='agile'?.88:1.06)*(c.gender==='female'?.93:1);
    ctx.save();ctx.translate(32,0);ctx.scale(width,1);ctx.translate(-32,0);
-   ctx.save();ctx.beginPath();ctx.rect(0,0,64,55.2+bob);ctx.clip();
-   ctx.drawImage(body,32+(r[0]-neck)*scale,33.5+bob,r[2]*scale,28.5);ctx.restore();
-   footwear(ctx,c,gear,body,r,neck,scale,bob);
+   const x=32+(r[0]-neck)*scale,w=r[2]*scale,waist=47.75+bob;
+   const shoeHeight=catalogItem(c.shoes)?.base==='boots'?5.2:3.8,ankle=62-shoeHeight;
+   // Preserve the trouser silhouette through each stride. Low shoes occupy only
+   // the foot, leaving a clearly visible calf instead of covering the whole leg.
+   ctx.drawImage(body,0,0,r[2],r[3]*.5,x,33.5+bob,w,14.25);
+   ctx.drawImage(body,0,r[3]*.5,r[2],r[3]*.26,x,waist,w,ankle-waist+.25);
+   footwear(ctx,c,gear,body,r,neck,scale,shoeHeight);
    clothing(ctx,c,clothingArt,direction,bob);
    ctx.restore();
    const head=headParts[direction],headWidth=head.width/head.height*headHeight;

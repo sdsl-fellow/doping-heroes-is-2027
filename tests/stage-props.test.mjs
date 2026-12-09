@@ -6,7 +6,7 @@ import {stageNpcCostumes} from '../src/stage-npc-costumes.mjs';
 import {catalogItem} from '../src/catalog.mjs';
 import {route,walkable,clearSegment,stageBookPoint} from '../src/navigation.mjs';
 import {learningPoints,learningDirections} from '../src/learning-progress.mjs';
-test('five activity stations, central board and north exit are connected in all twelve stages',()=>{
+test('five activity stations, central board and south exit are connected in all twelve stages',()=>{
  assert.equal(stageProps.length,12);assert.equal(stageNpcCostumes.length,12);
  assert.deepEqual(learningDirections,['preview','reading','experiment','translation','review']);
  const outfits=new Set();
