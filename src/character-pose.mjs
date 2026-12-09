@@ -4,6 +4,8 @@ import {headGeometry,faceGeometry} from './player-head-fit.mjs';
 export const playerFrameSize=192;
 export const playerFrameCount=9; // idle + eight distinct walking poses
 export const playerFeet=c=>c.gender==='neutral'?(c.species==='cat'?55:59):62;
+// Keep pet limbs, cuffs, footwear and wrist equipment fitted to one build.
+export const playerLimbScale=c=>c.gender==='neutral'?(c.species==='cat'?1.5:1.4):1;
 export function playerPose(c,row=2,frame=0,mode='world'){
  const animal=c.gender==='neutral',cat=c.species==='cat',side=row===1||row===3,back=row===0;
  const phase=frame?((frame-1)/8)*Math.PI*2:0,walk=frame!==0;

@@ -1,7 +1,7 @@
 import type {Character} from './character';
 import type {Gear} from './catalog-wear';
 import {catalogItem} from './catalog.mjs';
-import {playerPose} from './character-pose.mjs';
+import {playerPose,playerLimbScale} from './character-pose.mjs';
 import {faceGeometry} from './player-head-fit.mjs';
 type Pose=ReturnType<typeof playerPose>;
 type Point=number[];
@@ -77,7 +77,7 @@ export function paintHandEquipment(ctx:CanvasRenderingContext2D,c:Character,p:Po
   ctx.drawImage(g.weapon,-grip[0]*w,-grip[1]*h,w,h);ctx.restore();
  }
  const a=catalogItem(c.accessory);
- if(a?.base==='bracelet'||a?.base==='ring')paintWristBand(ctx,a.base==='ring'?[arm.hand[0]+.5,arm.hand[1]+.7]:arm.wrist,arm.elbow,a.id==='A03'?'#367cc4':'#c49a4c',p.animal?.85:1,a.base==='ring');
+ if(a?.base==='bracelet'||a?.base==='ring')paintWristBand(ctx,a.base==='ring'?[arm.hand[0]+.5,arm.hand[1]+.7]:arm.wrist,arm.elbow,a.id==='A03'?'#367cc4':'#c49a4c',p.animal?.85*playerLimbScale(c)*p.width:1,a.base==='ring');
 }
 export function paintFaceEquipment(ctx:CanvasRenderingContext2D,c:Character,p:Pose,g:Gear){
  const a=catalogItem(c.accessory),h=p.head;if(!a)return;

@@ -1,5 +1,5 @@
 import type {Character} from './character';
-import {playerPose} from './character-pose.mjs';
+import {playerPose,playerLimbScale} from './character-pose.mjs';
 import {paintPlayerGlasses} from './player-equipment.ts';
 
 type Point=[number,number];
@@ -16,7 +16,7 @@ function shade(color:string,amount:number){
 // Attach to the illustrated body's logical 64-unit space.
 function hands(c:Character):{left:Point;right:Point;wrist:Point;skin:string;scale:number}{
  const p=playerPose(c,2,0,'lab'),left=p.arms[0],right=p.arms[1];
- return {left:left.hand as Point,right:right.hand as Point,wrist:right.wrist as Point,skin:p.animal?(p.cat?'#f0d6ae':'#f5efdf'):c.skin,scale:p.animal?.8:p.width};
+ return {left:left.hand as Point,right:right.hand as Point,wrist:right.wrist as Point,skin:p.animal?(p.cat?'#f0d6ae':'#f5efdf'):c.skin,scale:p.animal?.8*playerLimbScale(c)*p.width:p.width};
 }
 
 function goggles(ctx:CanvasRenderingContext2D,c:Character){

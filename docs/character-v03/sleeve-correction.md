@@ -16,3 +16,11 @@ Review performed:
 - Existing 246 automated tests, production build, asset checks and unchanged backend generation passed. These structural checks do not replace the visual inspection above.
 
 This is a renderer-only correction. Artwork files, item identities, saved appearance fields, authentication, rewards and learning progress retain their existing contracts. No data migration is required.
+
+## Fuller pet legs and paws
+
+The next visual adjustment increases dog limb width by 40% and cat limb width by 50%. Forelegs, hindlegs and the paws in their artwork share the increase. Sleeve and cuff widths, footwear and wrist equipment use the same species scale; cat shoes have an additional width fit so they do not extend excessively beyond the smaller paws. Footwear height is adjusted while keeping its existing contact point on the ground.
+
+![Actual dog and cat renders before and after the limb-width adjustment](pet-leg-fit.webp)
+
+The before images use `4c8a5f5de96fa5f04cfe9d75f7155bf0fb4f715c`. The comparison shows the actual production renderer in front and profile. Directional and walking previews were also inspected with bare legs, a T-shirt, a long lab coat, shoes and a wrist band. The production build and asset checks passed. Human limb proportions and pet walking anchors are unchanged.

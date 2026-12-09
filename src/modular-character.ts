@@ -3,7 +3,7 @@ import {catalogItem} from './catalog.mjs';
 import {playerArt} from './player-art.mjs';
 import {petGarmentArt} from './pet-garment-art.mjs';
 import {legacyHeadRects,playerHeadArt} from './player-head-fit.mjs';
-import {playerFrameSize,playerPose} from './character-pose.mjs';
+import {playerFrameSize,playerPose,playerLimbScale} from './character-pose.mjs';
 import {loadGear} from './catalog-wear.ts';
 import {paintBackEquipment,paintTorsoEquipment,paintHandEquipment,paintFaceEquipment} from './player-equipment.ts';
 
@@ -75,7 +75,7 @@ function drawHat(ctx:CanvasRenderingContext2D,c:Character,p:Pose,hat?:Art){
 }
 function sleeve(ctx:CanvasRenderingContext2D,im:Art,arm:Pose['arms'][number],c:Character,p:Pose){
  const short=['C01','C07'].includes(catalogItem(c.outfit)?.id??''),armor=catalogItem(c.outfit)?.id==='C10';
- const w=(p.animal?(p.cat?5:6.1):short?5.1:armor?6:4.9)*p.width;
+ const limbScale=playerLimbScale(c),w=(p.animal?(p.cat?5:6.1):short?5.1:armor?6:4.9)*p.width*limbScale;
  // The isolated sleeve artwork has an empty mannequin opening. Only its
  // exterior fabric belongs on a worn sleeve; that dark oval must never cover
  // the continuous arm/foreleg underneath. Fit the fabric to the same bones.
@@ -108,18 +108,18 @@ function sleeve(ctx:CanvasRenderingContext2D,im:Art,arm:Pose['arms'][number],c:C
  if(short||armor){
   const reach=p.animal?.94:.68;
   const end=[arm.shoulder[0]+(arm.elbow[0]-arm.shoulder[0])*reach,arm.shoulder[1]+(arm.elbow[1]-arm.shoulder[1])*reach];
-  const cuff=(p.animal?(p.cat?3.5:4.3):4.1)*p.width;
+  const cuff=(p.animal?(p.cat?3.5:4.3):4.1)*p.width*limbScale;
   tube(arm.shoulder,end,w,cuff,true,true);return;
  }
  // Overlap the two fabric segments at the elbow, with a cuff only at the wrist.
  const middle=arm.elbow,overlap=[middle[0]+(arm.wrist[0]-middle[0])*.08,middle[1]+(arm.wrist[1]-middle[1])*.08];
  tube(arm.shoulder,overlap,w,w*.82,true,false);
- tube(middle,arm.wrist,w*.82,(p.animal?(p.cat?3.4:4.2):3.7)*p.width,false,true);
+ tube(middle,arm.wrist,w*.82,(p.animal?(p.cat?3.4:4.2):3.7)*p.width*limbScale,false,true);
 }
 
 export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'='world'):Promise<Art>{
  const key=JSON.stringify([c,mode]);if(sheets.has(key))return sheets.get(key)!;
- const animal=c.gender==='neutral',headInfo=playerHeadArt(c,0),headName=headInfo.name;
+ const animal=c.gender==='neutral',limbScale=playerLimbScale(c),headInfo=playerHeadArt(c,0),headName=headInfo.name;
  const names=[...(animal?[c.species]:['human',headName]),...(catalogItem(c.outfit)?['garments',...(animal?['pet-garments']:[])]:[]),...(catalogItem(c.shoes)?['shoes']:[]),...(catalogItem(c.hat)?['hats']:[])];
  const result=Promise.all([Promise.all(names.map(async name=>[name,await image(name)] as const)),loadGear(c)]).then(([entries,gear])=>{
   const columns=mode==='world'?9:1;
@@ -140,12 +140,12 @@ export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'=
     const p=playerPose(c,row,mode==='lab'?0:f,mode),t=p.torso;
     ctx.save();ctx.translate(f*64,row*64);ctx.beginPath();ctx.rect(0,0,64,64);ctx.clip();if(p.mirror){ctx.translate(64,0);ctx.scale(-1,1);}
     const drawLeg=(leg:Pose['legs'][number])=>{
-     if(animal){bone(ctx,leg.front?bits[2]:bits[3],leg.hip,[leg.ankle[0],leg.bottom-.7],p.cat?4.5:6);}
+     if(animal){bone(ctx,leg.front?bits[2]:bits[3],leg.hip,[leg.ankle[0],leg.bottom-.7],(p.cat?4.5:6)*limbScale*p.width);}
      else{bone(ctx,upperLeg,leg.hip,leg.knee,6.7*p.width);bone(ctx,bits[4],leg.knee,leg.ankle,6.2*p.width);}
      if(foot){
       if(!animal&&shoes?.id==='F02')at(ctx,bits[5],leg.ankle[0]+(p.side?.6:0),leg.bottom-3.2,p.side?6.3:4.8,3.2);
-      const high=shoes?.base==='boots',height=animal?(high?3.9:2.6):high?5.6:p.side?3.8:4.5;
-      const w=animal?(p.side?6:4.5):p.side?7.8:5.7;
+      const high=shoes?.base==='boots',height=animal?(high?3.9:2.6)*(1+(limbScale-1)*.5):high?5.6:p.side?3.8:4.5;
+      const w=animal?(p.side?6:4.5)*limbScale*(p.cat?.8:1)*p.width:p.side?7.8:5.7;
       at(ctx,foot,leg.ankle[0]+(p.side?.5:0),leg.bottom-height,w,height);
      }else if(!animal)at(ctx,bits[5],leg.ankle[0]+(p.side?.6:0),leg.bottom-3,p.side?6.3:4.8,3);
     };
