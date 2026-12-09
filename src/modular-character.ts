@@ -109,7 +109,9 @@ export function modularCharacterSheet(c:Character,mode:'world'|'lab'|'portrait'=
    const bits=Array.from({length:animal?5:6},(_,r)=>part(bodyName,art[bodyName],r,direction,c));
    const head=animal?bits[0]:part(headName,art[headName],newHead?(c.hair==='curly_long'?1:0):Math.max(0,styles.indexOf(c.hair)),direction,c);
    const outfit=catalogItem(c.outfit),shoes=catalogItem(c.shoes),hat=catalogItem(c.hat);
-   const garment=outfit?.slot==='outfit'?part('garments',art.garments,Number(outfit.id.slice(1))-1,direction):undefined;
+   // A pet's side panel uses the unbroken back fabric; the human side piece has
+   // an open armhole that would otherwise become a hole in the pet's belly.
+   const garment=outfit?.slot==='outfit'?part('garments',art.garments,Number(outfit.id.slice(1))-1,animal&&direction===1?2:direction):undefined;
    const armCloth=outfit?.slot==='outfit'?part('garments',art.garments,Number(outfit.id.slice(1))-1,direction+3):undefined;
    const foot=shoes?part('shoes',art.shoes,Number(shoes.assetCode.slice(1))-1,direction):undefined;
    const headwear=hat?part('hats',art.hats,Number(hat.assetCode.slice(1))-1,direction):undefined;
